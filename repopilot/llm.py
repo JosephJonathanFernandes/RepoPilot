@@ -4,34 +4,53 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 import time
 import urllib.error
 import urllib.request
-from typing import Protocol, Optional
+from typing import Any, Protocol
 
 from repopilot.models import ExplanationResponse, RepositoryEvidence
 
-# The free Gemini tier is limited to 15 requests per minute; a small sleep
-# between calls keeps us safely under that ceiling during benchmarks.
+# The free Gemini tier is limited to 15 requests per minute; a small delay
+# between consecutive calls keeps us safely under that ceiling during benchmarks.
 GEMINI_RATE_LIMIT_SLEEP = 4.0
+MAX_RETRIES = 5
+BASE_RETRY_DELAY = 2.0
+RETRYABLE_HTTP_STATUS = {429, 500, 502, 503, 504}
+DEFAULT_UNKNOWN_TEXT = "Not determined from available repository evidence."
 
 
 class LLMProvider(Protocol):
-    def generate(self, prompt: str) -> str:
-        ...
+    def generate(self, prompt: str) -> str: ...
 
 
 class GeminiProvider:
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash"):
+    def __init__(
+        self,
+        api_key: str,
+        model: str = "gemini-2.5-flash",
+        rate_limit_sleep: float = GEMINI_RATE_LIMIT_SLEEP,
+    ):
         self.api_key = api_key
         self.model = model
+        self.rate_limit_sleep = rate_limit_sleep
+        self._last_request_time: float | None = None
         self.url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             f"?key={self.api_key}"
         )
 
+    def _respect_rate_limit(self) -> None:
+        if self._last_request_time is not None and self.rate_limit_sleep > 0:
+            elapsed = time.monotonic() - self._last_request_time
+            remaining = self.rate_limit_sleep - elapsed
+            if remaining > 0:
+                time.sleep(remaining)
+        self._last_request_time = time.monotonic()
+
     def generate(self, prompt: str) -> str:
-        time.sleep(GEMINI_RATE_LIMIT_SLEEP)
+        self._respect_rate_limit()
 
         data = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -41,39 +60,46 @@ class GeminiProvider:
             },
         }
 
-        req = urllib.request.Request(
+        request = urllib.request.Request(
             self.url,
             data=json.dumps(data).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
 
-        max_retries = 5
-        base_delay = 2.0
-        last_error: Optional[Exception] = None
-
-        for attempt in range(max_retries):
+        last_error: Exception | None = None
+        for attempt in range(MAX_RETRIES):
             try:
-                with urllib.request.urlopen(req, timeout=60) as response:
+                with urllib.request.urlopen(request, timeout=60) as response:
                     result = json.loads(response.read().decode("utf-8"))
-                    return result["candidates"][0]["content"]["parts"][0]["text"]
-            except urllib.error.HTTPError as exc:
+                try:
+                    text = result["candidates"][0]["content"]["parts"][0]["text"]
+                except (KeyError, IndexError, TypeError) as exc:
+                    raise RuntimeError("Unexpected response format from Gemini API") from exc
+                return str(text)
+            except urllib.error.HTTPError as exc:  # noqa: PERF203 - retry loop
                 last_error = exc
-                if exc.code == 429 and attempt < max_retries - 1:
-                    time.sleep(base_delay * (2 ** attempt))
+                if exc.code in RETRYABLE_HTTP_STATUS and attempt < MAX_RETRIES - 1:
+                    time.sleep(BASE_RETRY_DELAY * (2**attempt))
                     continue
-                raise Exception(f"Failed to communicate with Gemini API: {exc}") from exc
+                raise RuntimeError(f"Failed to communicate with Gemini API: {exc}") from exc
             except urllib.error.URLError as exc:
-                raise Exception(f"Failed to communicate with Gemini API: {exc}") from exc
-            except (KeyError, IndexError) as exc:
-                raise Exception("Unexpected response format from Gemini API") from exc
+                last_error = exc
+                if attempt < MAX_RETRIES - 1:
+                    time.sleep(BASE_RETRY_DELAY * (2**attempt))
+                    continue
+                raise RuntimeError(f"Failed to communicate with Gemini API: {exc}") from exc
+            except (json.JSONDecodeError, ValueError) as exc:
+                raise RuntimeError("Unexpected response format from Gemini API") from exc
 
-        raise Exception(f"Failed to communicate with Gemini API after {max_retries} attempts: {last_error}")
+        raise RuntimeError(
+            f"Failed to communicate with Gemini API after {MAX_RETRIES} attempts: {last_error}"
+        )
 
 
 class DataclassEncoder(json.JSONEncoder):
-    def default(self, obj):
-        if dataclasses.is_dataclass(obj):
+    def default(self, obj: Any) -> Any:
+        if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
             return dataclasses.asdict(obj)
         return super().default(obj)
 
@@ -81,7 +107,7 @@ class DataclassEncoder(json.JSONEncoder):
 def build_prompt(evidence: RepositoryEvidence) -> str:
     evidence_json = json.dumps(evidence, cls=DataclassEncoder, indent=2)
 
-    prompt = f"""You are RepoPilot, a technical repository analysis assistant.
+    return f"""You are RepoPilot, a technical repository analysis assistant.
 
 You have been provided with deterministic, structured evidence extracted from a codebase.
 Your job is to explain the repository, connect the evidence, and communicate uncertainty.
@@ -92,7 +118,7 @@ EVIDENCE PACK:
 ```
 
 CRITICAL RULES:
-1. Do not invent facts. If the evidence does not establish something, say: "Not determined from available repository evidence." Do not guess.
+1. Do not invent facts. If the evidence does not establish something, say: "{DEFAULT_UNKNOWN_TEXT}" Do not guess.
 2. Distinguish evidence from interpretation. State what the evidence is, then what it implies.
 3. Preserve uncertainty. Do not use definitive language if the confidence is not HIGH. Use terms like "appears to", "suggests", or "likely".
 4. Do not fabricate run commands. Only explain commands contained in the RunInstructions.
@@ -115,35 +141,60 @@ Respond ONLY with a valid JSON object following this exact schema:
   "caveats": ["Caveat 1", "Caveat 2"]
 }}
 """
-    return prompt
+
+
+def _strip_code_fence(response_text: str) -> str:
+    stripped = response_text.strip()
+    fenced = re.search(r"```(?:json)?\s*(.*?)```", stripped, re.DOTALL | re.IGNORECASE)
+    if fenced:
+        return fenced.group(1).strip()
+    return stripped
+
+
+def _as_text(value: Any, default: str = DEFAULT_UNKNOWN_TEXT) -> str:
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return default
+
+
+def _as_list(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value] if value.strip() else []
+    if isinstance(value, list):
+        return [str(item) for item in value if isinstance(item, (str, int, float))]
+    return []
 
 
 def parse_llm_response(response_text: str) -> ExplanationResponse:
+    cleaned = _strip_code_fence(response_text)
     try:
-        response_text = response_text.strip()
-        if response_text.startswith("```json"):
-            response_text = response_text.split("```json", 1)[1]
-        if response_text.endswith("```"):
-            response_text = response_text.rsplit("```", 1)[0]
-
-        data = json.loads(response_text.strip())
-
-        return ExplanationResponse(
-            overview=data.get("overview", "Not determined from available repository evidence."),
-            architecture=data.get("architecture", "Not determined from available repository evidence."),
-            how_to_run=data.get("how_to_run", []),
-            entry_points=data.get("entry_points", []),
-            important_files=data.get("important_files", []),
-            dependencies=data.get("dependencies", []),
-            getting_started=data.get("getting_started", "Not determined from available repository evidence."),
-            contribution_areas=data.get("contribution_areas", []),
-            caveats=data.get("caveats", []),
-        )
+        data = json.loads(cleaned)
     except json.JSONDecodeError as exc:
-        raise ValueError(f"Failed to parse structured LLM response: {exc}\nResponse was: {response_text}") from exc
+        raise ValueError(
+            f"Failed to parse structured LLM response: {exc}\nResponse was: {response_text}"
+        ) from exc
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"Failed to parse structured LLM response: expected JSON object\n"
+            f"Response was: {response_text}"
+        )
+
+    return ExplanationResponse(
+        overview=_as_text(data.get("overview")),
+        architecture=_as_text(data.get("architecture")),
+        how_to_run=_as_list(data.get("how_to_run")),
+        entry_points=_as_list(data.get("entry_points")),
+        important_files=_as_list(data.get("important_files")),
+        dependencies=_as_list(data.get("dependencies")),
+        getting_started=_as_text(data.get("getting_started")),
+        contribution_areas=_as_list(data.get("contribution_areas")),
+        caveats=_as_list(data.get("caveats")),
+    )
 
 
-def generate_explanation(evidence: RepositoryEvidence, provider: LLMProvider) -> ExplanationResponse:
+def generate_explanation(
+    evidence: RepositoryEvidence, provider: LLMProvider
+) -> ExplanationResponse:
     prompt = build_prompt(evidence)
     response_text = provider.generate(prompt)
     return parse_llm_response(response_text)

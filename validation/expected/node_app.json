@@ -27,8 +27,8 @@
   },
   "run_instructions": {
     "required": [
-      "npm run start",
-      "npm run test",
+      "npm start",
+      "npm test",
       "npm install"
     ]
   }

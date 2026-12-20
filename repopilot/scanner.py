@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import fnmatch
 import os
 from pathlib import Path
-from typing import List, Optional, Set
 
-from repopilot.models import RepositoryInventory, FileInfo
+from repopilot.models import FileInfo, RepositoryInventory
 
 DEFAULT_IGNORED_DIRS = {
     ".git",
@@ -18,13 +18,22 @@ DEFAULT_IGNORED_DIRS = {
     ".clean_venv",
     ".mypy_cache",
     ".pytest_cache",
+    ".ruff_cache",
+    ".hypothesis",
     ".tox",
+    ".nox",
+    ".eggs",
+    ".cache",
+    ".next",
+    ".nuxt",
+    ".direnv",
+    "__pypackages__",
     "dist",
     "build",
+    "coverage",
     ".idea",
     ".vscode",
     "benchmark_corpus",
-    ".clean_venv",
 }
 
 DEFAULT_IGNORED_FILES = {
@@ -72,6 +81,8 @@ SOURCE_EXTENSIONS = {
     ".ts",
     ".jsx",
     ".tsx",
+    ".mjs",
+    ".cjs",
     ".go",
     ".rs",
     ".cpp",
@@ -90,8 +101,10 @@ CONFIG_EXTENSIONS = {".json", ".yaml", ".yml", ".toml", ".ini", ".xml", ".cfg"}
 
 TEST_DIR_NAMES = {"test", "tests", "testing", "__tests__", "__test__"}
 
+_READ_CHUNK_SIZE = 65536
 
-def _matches_ignore_pattern(name: str, patterns: Set[str]) -> bool:
+
+def _matches_ignore_pattern(name: str, patterns: set[str]) -> bool:
     """Check a filename against glob-style ignore patterns (suffix or exact match)."""
     for pat in patterns:
         if pat.startswith("*") and name.endswith(pat[1:]):
@@ -101,29 +114,117 @@ def _matches_ignore_pattern(name: str, patterns: Set[str]) -> bool:
     return False
 
 
-def count_lines(filepath: Path) -> Optional[int]:
+def count_lines(filepath: Path) -> int | None:
     """Count physical lines in a text file. Returns None for binary/unreadable files."""
     try:
         if filepath.is_symlink() or not filepath.is_file():
             return None
 
-        # Read once: check for NUL bytes (binary) and count lines in one pass.
+        # Stream the file in chunks so large files never have to fit in memory.
+        newline_count = 0
+        last_byte = b""
+        saw_data = False
         with open(filepath, "rb") as f:
-            raw = f.read()
+            while True:
+                chunk = f.read(_READ_CHUNK_SIZE)
+                if not chunk:
+                    break
+                if b"\x00" in chunk:
+                    return None
+                saw_data = True
+                newline_count += chunk.count(b"\n")
+                last_byte = chunk[-1:]
 
-        if b"\x00" in raw:
-            return None
-
-        text = raw.decode("utf-8", errors="replace")
-        return text.count("\n") + (1 if text and not text.endswith("\n") else 0)
+        if not saw_data:
+            return 0
+        if last_byte != b"\n":
+            newline_count += 1
+        return newline_count
     except (OSError, ValueError):
         return None
 
 
+def _load_gitignore_patterns(root: Path) -> list[tuple[str, bool]]:
+    """Read simple root .gitignore patterns as (normalized pattern, dir_only)."""
+    gitignore = root / ".gitignore"
+    if not gitignore.is_file():
+        return []
+    try:
+        lines = gitignore.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except OSError:
+        return []
+
+    patterns: list[tuple[str, bool]] = []
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line or line.startswith("#") or line.startswith("!"):
+            continue
+        dir_only = line.endswith("/")
+        pattern = line.rstrip("/")
+        if not pattern:
+            continue
+        if pattern.startswith("/"):
+            # Keep leading slash to mark the pattern as root-anchored.
+            pattern = "/" + pattern.lstrip("/")
+        patterns.append((pattern, dir_only))
+    return patterns
+
+
+def _matches_gitignore_pattern(rel_path: str, pattern: str) -> bool:
+    if pattern.startswith("/"):
+        anchored = pattern[1:]
+        if anchored.endswith("/**"):
+            prefix = anchored[:-3]
+            return rel_path == prefix or rel_path.startswith(prefix + "/")
+        return fnmatch.fnmatch(rel_path, anchored)
+    if "/" in pattern:
+        if pattern.endswith("/**"):
+            prefix = pattern[:-3]
+            if rel_path == prefix or rel_path.startswith(prefix + "/"):
+                return True
+        return fnmatch.fnmatch(rel_path, pattern)
+    return any(fnmatch.fnmatch(part, pattern) for part in rel_path.split("/"))
+
+
+def _is_gitignored(rel_path: str, is_dir: bool, patterns: list[tuple[str, bool]]) -> bool:
+    """Best-effort evaluation of root .gitignore patterns."""
+    rel_path = rel_path.replace("\\", "/")
+    parts = rel_path.split("/")
+    ancestor_paths = ["/".join(parts[:i]) for i in range(1, len(parts))]
+
+    for pattern, dir_only in patterns:
+        if dir_only:
+            if is_dir and _matches_gitignore_pattern(rel_path, pattern):
+                return True
+            if any(_matches_gitignore_pattern(prefix, pattern) for prefix in ancestor_paths):
+                return True
+        else:
+            if _matches_gitignore_pattern(rel_path, pattern):
+                return True
+            if any(_matches_gitignore_pattern(prefix, pattern) for prefix in ancestor_paths):
+                return True
+    return False
+
+
+def _is_test_path(name: str, rel_path: str) -> bool:
+    name_lower = name.lower()
+    if (
+        name_lower.startswith("test_")
+        or name_lower.endswith("_test.py")
+        or ".test." in name_lower
+        or ".spec." in name_lower
+        or name_lower.endswith("_test.go")
+    ):
+        return True
+    parts = Path(rel_path).parts
+    return any(part.lower() in TEST_DIR_NAMES for part in parts)
+
+
 def scan_repository(
     root_path: str,
-    ignored_dirs: Optional[Set[str]] = None,
-    ignored_files: Optional[Set[str]] = None,
+    ignored_dirs: set[str] | None = None,
+    ignored_files: set[str] | None = None,
+    respect_gitignore: bool = True,
 ) -> RepositoryInventory:
     """Scan a repository and return a structured inventory.
 
@@ -135,6 +236,8 @@ def scan_repository(
         Directory names to skip (default: DEFAULT_IGNORED_DIRS).
     ignored_files:
         File names / glob patterns to skip (default: DEFAULT_IGNORED_FILES).
+    respect_gitignore:
+        Honor simple patterns from the root ``.gitignore`` file (default: True).
     """
     if ignored_dirs is None:
         ignored_dirs = DEFAULT_IGNORED_DIRS
@@ -142,22 +245,35 @@ def scan_repository(
         ignored_files = DEFAULT_IGNORED_FILES
 
     root = Path(root_path).resolve()
+    gitignore_patterns = _load_gitignore_patterns(root) if respect_gitignore else []
 
-    all_files: List[Path] = []
-    all_dirs: List[Path] = []
+    all_files: list[Path] = []
+    all_dirs: list[Path] = []
 
     for dirpath, dirnames, filenames in os.walk(root):
-        # Prune ignored directories in-place so os.walk does not descend into them.
-        dirnames[:] = [d for d in dirnames if d not in ignored_dirs]
-
         dp = Path(dirpath)
+        kept_dirs = []
+        for dirname in sorted(dirnames):
+            if dirname in ignored_dirs:
+                continue
+            rel_dir = (dp / dirname).relative_to(root).as_posix()
+            if gitignore_patterns and _is_gitignored(rel_dir, True, gitignore_patterns):
+                continue
+            kept_dirs.append(dirname)
+        # Prune ignored directories in-place so os.walk does not descend into them.
+        dirnames[:] = kept_dirs
+
         if dp != root:
             all_dirs.append(dp)
 
-        for f in filenames:
-            if _matches_ignore_pattern(f, ignored_files):
+        for filename in filenames:
+            if _matches_ignore_pattern(filename, ignored_files):
                 continue
-            all_files.append(dp / f)
+            if gitignore_patterns:
+                rel_file = (dp / filename).relative_to(root).as_posix()
+                if _is_gitignored(rel_file, False, gitignore_patterns):
+                    continue
+            all_files.append(dp / filename)
 
     # Deterministic ordering.
     all_dirs.sort()
@@ -165,12 +281,12 @@ def scan_repository(
 
     dirs_rel = [d.relative_to(root).as_posix() for d in all_dirs]
 
-    file_infos: List[FileInfo] = []
+    file_infos: list[FileInfo] = []
     stats: dict[str, int] = {}
-    important_files: List[str] = []
-    source_files: List[str] = []
-    test_files: List[str] = []
-    config_files: List[str] = []
+    important_files: list[str] = []
+    source_files: list[str] = []
+    test_files: list[str] = []
+    config_files: list[str] = []
 
     for file_path in all_files:
         rel_path_obj = file_path.relative_to(root)
@@ -183,14 +299,7 @@ def scan_repository(
         is_important = name in IMPORTANT_FILES
         is_source = ext in SOURCE_EXTENSIONS
         is_config = ext in CONFIG_EXTENSIONS
-
-        name_lower = name.lower()
-        is_test = (
-            name_lower.startswith("test_")
-            or ".test." in name_lower
-            or name_lower.endswith("_test.go")
-            or any(part in TEST_DIR_NAMES for part in rel_path_obj.parts)
-        )
+        is_test = _is_test_path(name, rel_path_str)
 
         line_count = count_lines(file_path)
 

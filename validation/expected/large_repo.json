@@ -8,5 +8,10 @@
     "required": [
       "main.py"
     ]
+  },
+  "run_instructions": {
+    "required": [
+      "python main.py"
+    ]
   }
 }

@@ -18,5 +18,10 @@
     "required": [
       "CLI_SCRIPT"
     ]
+  },
+  "run_instructions": {
+    "required": [
+      "python main.py"
+    ]
   }
 }

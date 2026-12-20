@@ -1,0 +1,38 @@
+{
+  "languages": {
+    "required": [
+      "Rust"
+    ]
+  },
+  "frameworks": {
+    "required": [
+      "Rust/Cargo"
+    ]
+  },
+  "manifests": {
+    "required": [
+      "Cargo.toml"
+    ]
+  },
+  "package_managers": {
+    "required": [
+      "cargo"
+    ]
+  },
+  "entry_points": {
+    "required": [
+      "src/main.rs"
+    ]
+  },
+  "architecture_patterns": {
+    "required": [
+      "CLI_SCRIPT"
+    ]
+  },
+  "run_instructions": {
+    "required": [
+      "cargo build",
+      "cargo run"
+    ]
+  }
+}

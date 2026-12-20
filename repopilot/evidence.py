@@ -4,15 +4,19 @@ representation for LLM explanations."""
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from repopilot.models import (
     Architecture,
     EntryPoint,
+    RepositoryEvidence,
     RepositoryFacts,
     RepositoryInventory,
-    RepositoryEvidence,
     RunInstructions,
 )
+
+MAX_EVIDENCE_DEPENDENCIES = 50
+MAX_EVIDENCE_SOURCE_FILES = 100
 
 
 def create_evidence_pack(
@@ -33,7 +37,18 @@ def create_evidence_pack(
     )
 
 
-def format_evidence_markdown(pack: dict) -> str:
+def _append_commands(md: list[str], heading: str, instructions: list[dict[str, Any]]) -> None:
+    md.append(heading)
+    if not instructions:
+        md.append("None")
+    for instruction in instructions:
+        md.append(
+            f"- `{instruction.get('command')}` (Source: {instruction.get('source')}, "
+            f"Confidence: {instruction.get('confidence')})"
+        )
+
+
+def format_evidence_markdown(pack: dict[str, Any]) -> str:
     """Format the Evidence Pack dictionary into a token-efficient Markdown string for LLMs."""
     md: list[str] = []
 
@@ -42,13 +57,16 @@ def format_evidence_markdown(pack: dict) -> str:
     md.append("## Manifests Found")
     md.append(", ".join(facts.get("manifests", [])) or "None")
 
+    md.append("\n## Package Managers")
+    md.append(", ".join(facts.get("package_managers", [])) or "None")
+
     md.append("\n## Frameworks & Dependencies")
     md.append(", ".join(facts.get("frameworks", [])) or "None")
 
     deps = [d.get("name") for d in facts.get("dependencies", []) if d.get("name")]
-    if len(deps) > 50:
+    if len(deps) > MAX_EVIDENCE_DEPENDENCIES:
         md.append(f"\n*Dependencies (truncated {len(deps)} total):*")
-        md.append(", ".join(deps[:50]) + " ...")
+        md.append(", ".join(deps[:MAX_EVIDENCE_DEPENDENCIES]) + " ...")
     else:
         md.append(f"\n*Dependencies:* {', '.join(deps) or 'None'}")
 
@@ -59,24 +77,19 @@ def format_evidence_markdown(pack: dict) -> str:
         md.append("None")
     else:
         for ep in eps:
-            md.append(f"- **{ep.get('path')}** (Type: {ep.get('type')}, Confidence: {ep.get('confidence')})")
+            md.append(
+                f"- **{ep.get('path')}** (Type: {ep.get('type')}, "
+                f"Confidence: {ep.get('confidence')})"
+            )
             md.append(f"  Reason: {ep.get('reason')}")
 
     # 3. Run Instructions
     md.append("\n## Run Instructions Detected by Deterministic Layer")
     ri = pack.get("run_instructions", {})
-
-    md.append("### Run Commands")
-    if not ri.get("run"):
-        md.append("None")
-    for r in ri.get("run", []):
-        md.append(f"- `{r.get('command')}` (Source: {r.get('source')})")
-
-    md.append("### Build Commands")
-    if not ri.get("build"):
-        md.append("None")
-    for b in ri.get("build", []):
-        md.append(f"- `{b.get('command')}` (Source: {b.get('source')})")
+    _append_commands(md, "### Install Commands", ri.get("install", []))
+    _append_commands(md, "### Build Commands", ri.get("build", []))
+    _append_commands(md, "### Run Commands", ri.get("run", []))
+    _append_commands(md, "### Test Commands", ri.get("test", []))
 
     # 4. Architecture
     md.append("\n## Architecture Detected by Deterministic Layer")
@@ -85,27 +98,36 @@ def format_evidence_markdown(pack: dict) -> str:
     if not patterns:
         md.append("None (AMBIGUOUS)")
     else:
-        for p in patterns:
-            md.append(f"- **{p.get('name')}** (Confidence: {p.get('confidence')})")
-            md.append(f"  Evidence: {', '.join(p.get('evidence', []))}")
+        for pattern in patterns:
+            md.append(f"- **{pattern.get('name')}** (Confidence: {pattern.get('confidence')})")
+            md.append(f"  Evidence: {', '.join(pattern.get('evidence', []))}")
+
+    components = arch.get("components", [])
+    if components:
+        md.append("\n## Key Components")
+        for component in components[:15]:
+            md.append(
+                f"- `{component.get('path')}` ({component.get('category')}, "
+                f"{component.get('confidence')})"
+            )
 
     # 5. Inventory summary
     md.append("\n## Inventory Summary")
     inv = pack.get("inventory", {})
     source_files = inv.get("source_files", [])
-    if len(source_files) > 100:
+    if len(source_files) > MAX_EVIDENCE_SOURCE_FILES:
         md.append(f"- Total source files: {len(source_files)}")
         md.append("- Top directories containing source code:")
         dirs: dict[str, int] = {}
-        for f in source_files:
-            if "/" in f:
-                d = "/".join(f.split("/")[:-1])
-                dirs[d] = dirs.get(d, 0) + 1
+        for source_file in source_files:
+            if "/" in source_file:
+                directory = "/".join(source_file.split("/")[:-1])
+                dirs[directory] = dirs.get(directory, 0) + 1
             else:
                 dirs["root"] = dirs.get("root", 0) + 1
-        sorted_dirs = sorted(dirs.items(), key=lambda x: x[1], reverse=True)[:10]
-        for d, count in sorted_dirs:
-            md.append(f"  - `{d}` ({count} files)")
+        sorted_dirs = sorted(dirs.items(), key=lambda item: (-item[1], item[0]))[:10]
+        for directory, count in sorted_dirs:
+            md.append(f"  - `{directory}` ({count} files)")
     else:
         md.append("- Source files:\n  - " + "\n  - ".join(source_files))
 

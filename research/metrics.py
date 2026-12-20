@@ -1,36 +1,35 @@
-def calculate_accuracy(actual, expected):
-    """Calculates strict accuracy."""
+"""Metric helpers for the research benchmark."""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def calculate_accuracy(actual: Any, expected: Any) -> bool:
+    """Calculate strict accuracy (None matches None)."""
     if not expected:
         return actual is None
     if not actual:
         return False
-    return actual == expected
+    return bool(actual == expected)
 
-def calculate_escr_ucr(claims, expected_evidence):
-    """
-    Calculates Evidence-Supported Claim Rate (ESCR) and Unsupported Claim Rate (UCR).
-    claims: list of dicts: {'claim': 'FastAPI', 'evidence': 'pyproject.toml'}
-    expected_evidence: list of dicts indicating ground truth evidence.
-    """
+
+def calculate_escr_ucr(
+    claims: list[dict[str, Any]], expected_evidence: list[dict[str, Any]]
+) -> tuple[float, float]:
+    """Calculate Evidence-Supported Claim Rate and Unsupported Claim Rate."""
+    del expected_evidence
     if not claims:
         return 0.0, 0.0
-        
-    supported = 0
-    unsupported = 0
-    
-    for c in claims:
-        # Simplistic matching for now
-        # A claim is supported if its evidence is physically correct and aligns with ground truth
-        if c.get("supported", False):
-            supported += 1
-        else:
-            unsupported += 1
-            
+
+    supported = sum(1 for claim in claims if claim.get("supported", False))
+    unsupported = len(claims) - supported
     total = supported + unsupported
     return supported / total, unsupported / total
 
-def calculate_abstention_rate(answers, total_questions):
+
+def calculate_abstention_rate(answers: list[Any], total_questions: int) -> float:
     if not total_questions:
         return 0.0
-    abstained = sum(1 for a in answers if a is None)
+    abstained = sum(1 for answer in answers if answer is None)
     return abstained / total_questions

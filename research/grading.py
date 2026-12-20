@@ -1,37 +1,58 @@
-import json
-import os
+"""Grading helpers for benchmark outputs vs. ground truth."""
 
-def normalize_command(command):
+from __future__ import annotations
+
+
+def normalize_command(command: str | None) -> str | None:
     if not command:
         return None
-    c = command.strip().lower()
-    c = c.replace('./.', '.')
-    c = c.replace(' /', ' ')
-    return c
+    normalized = command.strip().lower()
+    normalized = normalized.replace("./.", ".")
+    normalized = normalized.replace(" /", " ")
+    return normalized
 
-def normalize_framework(fw):
-    if not fw:
+
+def normalize_framework(framework: str | None) -> str | None:
+    if not framework:
         return None
-    return fw.strip().lower()
+    return framework.strip().lower()
 
-def match_architecture(actual, expected):
+
+def match_architecture(actual: str | None, expected: str | None) -> bool:
     if actual == expected:
         return True
     if actual and expected:
         return actual.lower() in expected.lower() or expected.lower() in actual.lower()
     return False
 
-def grade_entry_point(actual_ep, actual_evidence, expected_ep, expected_evidence):
-    # Both actual and expected are dicts with 'answer' and 'evidence'
-    # Actually, RepoPilot returns multiple entry points, we usually pick the highest confidence one.
-    pass
 
-def grade_run_command(actual_cmd, actual_source, expected_cmd):
-    if not actual_cmd and not expected_cmd:
+def grade_entry_point(
+    actual_entry_point: str | None,
+    actual_evidence: str | None,
+    expected_entry_point: str | None,
+    expected_evidence: str | None,
+) -> bool:
+    """Return True when the predicted entry point matches the expected one."""
+    del actual_evidence, expected_evidence
+    if not actual_entry_point and not expected_entry_point:
         return True
-    return normalize_command(actual_cmd) == normalize_command(expected_cmd)
+    if not actual_entry_point or not expected_entry_point:
+        return False
+    return actual_entry_point.strip("/").lower() == expected_entry_point.strip("/").lower()
 
-def grade_framework(actual_fw, expected_fw):
-    if not actual_fw and not expected_fw:
+
+def grade_run_command(
+    actual_command: str | None,
+    actual_source: str | None,
+    expected_command: str | None,
+) -> bool:
+    del actual_source
+    if not actual_command and not expected_command:
         return True
-    return normalize_framework(actual_fw) == normalize_framework(expected_fw)
+    return normalize_command(actual_command) == normalize_command(expected_command)
+
+
+def grade_framework(actual_framework: str | None, expected_framework: str | None) -> bool:
+    if not actual_framework and not expected_framework:
+        return True
+    return normalize_framework(actual_framework) == normalize_framework(expected_framework)

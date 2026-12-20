@@ -9,6 +9,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 
@@ -18,10 +19,18 @@ from repopilot.entrypoints import detect_entrypoints
 from repopilot.evidence import create_evidence_pack
 from repopilot.facts import extract_facts
 from repopilot.llm import GeminiProvider, generate_explanation
-from repopilot.models import RepositoryInventory, RepositoryFacts
+from repopilot.models import (
+    Architecture,
+    EntryPoint,
+    ExplanationResponse,
+    RepositoryFacts,
+    RepositoryInventory,
+    RunInstruction,
+    RunInstructions,
+)
 from repopilot.run_instructions import detect_run_instructions
 from repopilot.scanner import scan_repository
-from repopilot.utils import setup_logging
+from repopilot.utils import CONFIDENCE_ORDER, setup_logging
 
 logger = logging.getLogger("repopilot")
 
@@ -66,7 +75,32 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def analyze(path: Path, explain: bool = False, as_json: bool = False) -> dict | str:
+def _build_explanation(
+    inventory: RepositoryInventory,
+    facts: RepositoryFacts,
+    entrypoints: list[EntryPoint],
+    run_instructions: RunInstructions,
+    architecture: Architecture,
+) -> ExplanationResponse:
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+    evidence_pack = create_evidence_pack(
+        inventory, facts, entrypoints, run_instructions, architecture
+    )
+    provider = GeminiProvider(api_key=api_key)
+    return generate_explanation(evidence_pack, provider)
+
+
+def _sorted_instructions(instructions: list[RunInstruction]) -> list[RunInstruction]:
+    # Stable sort preserves discovery priority (README before manifests) within a confidence tier.
+    return sorted(
+        instructions,
+        key=lambda item: -CONFIDENCE_ORDER.get(item.confidence, 0),
+    )
+
+
+def analyze(path: str | Path, explain: bool = False, as_json: bool = False) -> dict[str, Any] | str:
     """Run the full deterministic pipeline and return a serializable result."""
     try:
         inventory = scan_repository(str(path))
@@ -80,25 +114,80 @@ def analyze(path: Path, explain: bool = False, as_json: bool = False) -> dict | 
     architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
 
     if as_json:
-        return {
+        payload: dict[str, Any] = {
             "inventory": dataclasses.asdict(inventory),
             "facts": dataclasses.asdict(facts),
             "entrypoints": [dataclasses.asdict(e) for e in entrypoints],
             "run_instructions": dataclasses.asdict(run_instructions),
             "architecture": dataclasses.asdict(architecture),
         }
+        if explain:
+            try:
+                explanation = _build_explanation(
+                    inventory, facts, entrypoints, run_instructions, architecture
+                )
+                payload["explanation"] = dataclasses.asdict(explanation)
+            except Exception as exc:  # noqa: BLE001
+                payload["explanation"] = {"error": str(exc)}
+        return payload
 
     return _format_human(
-        inventory, facts, entrypoints, run_instructions, architecture, explain=explain
+        inventory,
+        facts,
+        entrypoints,
+        run_instructions,
+        architecture,
+        explain=explain,
     )
+
+
+def _render_instruction_section(
+    lines: list[str], title: str, instructions: list[RunInstruction]
+) -> None:
+    if not instructions:
+        return
+    sorted_instructions = _sorted_instructions(instructions)
+    best = sorted_instructions[0]
+    lines.append(title)
+    lines.append(f"  {best.command}")
+    lines.append(f"  Confidence: {best.confidence}")
+    lines.append("")
+
+
+def _format_explanation(explanation: ExplanationResponse) -> list[str]:
+    blocks: list[str] = []
+    if explanation.overview:
+        blocks.append(explanation.overview)
+    if explanation.architecture:
+        blocks.append(f"Architecture:\n{explanation.architecture}")
+    if explanation.getting_started:
+        blocks.append(f"Getting Started:\n{explanation.getting_started}")
+
+    def add_list(title: str, items: list[str]) -> None:
+        if items:
+            blocks.append(title + ":\n" + "\n".join(f"- {item}" for item in items))
+
+    add_list("How to Run", explanation.how_to_run)
+    add_list("Entry Points", explanation.entry_points)
+    add_list("Important Files", explanation.important_files)
+    add_list("Dependencies", explanation.dependencies)
+    add_list("Potential Contribution Areas", explanation.contribution_areas)
+    add_list("Caveats", explanation.caveats)
+
+    if not blocks:
+        return ["  No explanation generated."]
+
+    combined_text = "\n\n".join(blocks)
+    return ["  " + line if line else "" for line in combined_text.split("\n")]
 
 
 def _format_human(
     inventory: RepositoryInventory,
     facts: RepositoryFacts,
-    entrypoints: list,
-    run_instructions,
-    architecture,
+    entrypoints: list[EntryPoint],
+    run_instructions: RunInstructions,
+    architecture: Architecture,
+    *,
     explain: bool = False,
 ) -> str:
     lines: list[str] = []
@@ -108,13 +197,12 @@ def _format_human(
     lines.append("")
 
     # --- Project ---
-    languages = sorted(facts.languages.items(), key=lambda x: x[1], reverse=True)
+    languages = sorted(facts.languages.items(), key=lambda item: (-item[1], item[0]))
     primary_lang = languages[0][0] if languages else "Unknown language"
 
     patterns = sorted(
         architecture.patterns,
-        key=lambda p: {"HIGH": 3, "MEDIUM": 2, "LOW": 1}.get(p.confidence, 0),
-        reverse=True,
+        key=lambda pattern: -CONFIDENCE_ORDER.get(pattern.confidence, 0),
     )
     primary_arch = patterns[0].name if patterns else "application"
     if primary_arch != "application" and "application" not in primary_arch.lower():
@@ -126,11 +214,7 @@ def _format_human(
 
     # --- How to run ---
     lines.append("HOW TO RUN")
-    run_insts = sorted(
-        run_instructions.run,
-        key=lambda r: {"HIGH": 3, "MEDIUM": 2, "LOW": 1}.get(r.confidence, 0),
-        reverse=True,
-    )
+    run_insts = _sorted_instructions(run_instructions.run)
     if run_insts:
         best_run = run_insts[0]
         lines.append(f"  {best_run.command}")
@@ -140,27 +224,22 @@ def _format_human(
     lines.append("")
 
     # --- Install ---
-    install_insts = sorted(
-        run_instructions.install,
-        key=lambda r: {"HIGH": 3, "MEDIUM": 2, "LOW": 1}.get(r.confidence, 0),
-        reverse=True,
-    )
-    if install_insts:
-        lines.append("INSTALL")
-        lines.append(f"  {install_insts[0].command}")
-        lines.append("")
+    _render_instruction_section(lines, "INSTALL", run_instructions.install)
+    _render_instruction_section(lines, "BUILD", run_instructions.build)
+    _render_instruction_section(lines, "TEST", run_instructions.test)
 
     # --- Entry points ---
     lines.append("ENTRY POINTS")
-    valid_entrypoints = [ep for ep in entrypoints if getattr(ep, "existence", "OBSERVED") == "OBSERVED"]
+    valid_entrypoints = [
+        ep for ep in entrypoints if getattr(ep, "existence", "OBSERVED") == "OBSERVED"
+    ]
     if not valid_entrypoints:
         lines.append("  No observed entry points detected.")
     else:
         lines.append("")
         sorted_eps = sorted(
             valid_entrypoints,
-            key=lambda e: {"HIGH": 3, "MEDIUM": 2, "LOW": 1}.get(e.confidence, 0),
-            reverse=True,
+            key=lambda ep: -CONFIDENCE_ORDER.get(ep.confidence, 0),
         )
         for ep in sorted_eps:
             lines.append(f"  {ep.confidence:<6} {ep.path}")
@@ -170,8 +249,8 @@ def _format_human(
     # --- Architecture ---
     lines.append("ARCHITECTURE")
     if patterns:
-        for p in patterns:
-            lines.append(f"  {p.name} ({p.confidence})")
+        for pattern in patterns:
+            lines.append(f"  {pattern.name} ({pattern.confidence})")
     else:
         lines.append("  Unknown architecture")
     lines.append("")
@@ -179,8 +258,8 @@ def _format_human(
     # --- Key components ---
     lines.append("KEY COMPONENTS")
     if architecture.components:
-        for c in architecture.components[:10]:
-            lines.append(f"  {c.path}")
+        for component in architecture.components[:10]:
+            lines.append(f"  {component.path}")
     else:
         lines.append("  No specialized components detected.")
     lines.append("")
@@ -188,7 +267,7 @@ def _format_human(
     # --- Dependencies ---
     lines.append("DEPENDENCIES")
     if facts.dependencies:
-        unique_deps = sorted({d.name for d in facts.dependencies})
+        unique_deps = sorted({dep.name for dep in facts.dependencies})
         for dep in unique_deps:
             lines.append(f"  {dep}")
     else:
@@ -208,9 +287,9 @@ def _format_human(
         + run_instructions.build
         + run_instructions.test
     )
-    for r in all_instructions:
-        if r.confidence in ("HIGH", "MEDIUM"):
-            src = r.source
+    for instruction in all_instructions:
+        if instruction.confidence in ("HIGH", "MEDIUM"):
+            src = instruction.source
             if " -> " in src:
                 src = src.split(" -> ")[0]
             if src.startswith("Detected Python entry point: "):
@@ -219,23 +298,23 @@ def _format_human(
                 src = src.replace("go_main entry point in ", "")
             evidence_set.add(src)
 
-    for m in facts.manifests:
-        evidence_set.add(m)
+    for manifest in facts.manifests:
+        evidence_set.add(manifest)
 
-    for c in architecture.components[:5]:
-        evidence_set.add(c.path)
+    for component in architecture.components[:5]:
+        evidence_set.add(component.path)
 
-    clean_evidence = set()
-    for e in evidence_set:
-        if e == "pyproject.toml / setup.py":
+    clean_evidence: set[str] = set()
+    for item in evidence_set:
+        if item == "pyproject.toml / setup.py":
             clean_evidence.add("pyproject.toml")
             clean_evidence.add("setup.py")
         else:
-            clean_evidence.add(e)
+            clean_evidence.add(item)
 
     if clean_evidence:
-        for e in sorted(clean_evidence):
-            lines.append(f"  {e}")
+        for item in sorted(clean_evidence):
+            lines.append(f"  {item}")
     else:
         lines.append("  None")
     lines.append("")
@@ -244,43 +323,17 @@ def _format_human(
     if explain:
         lines.append("WHY THIS STRUCTURE?")
         lines.append("")
-
-        api_key = os.environ.get("GEMINI_API_KEY")
-        if not api_key:
+        try:
+            explanation = _build_explanation(
+                inventory, facts, entrypoints, run_instructions, architecture
+            )
+        except Exception as exc:  # noqa: BLE001
             lines.append("  LLM explanation unavailable:")
-            lines.append("  GEMINI_API_KEY is not configured.")
-            lines.append("")
+            indented_error = "\n".join("  " + line if line else "" for line in str(exc).split("\n"))
+            lines.append(indented_error)
         else:
-            try:
-                evidence_pack = create_evidence_pack(
-                    inventory, facts, entrypoints, run_instructions, architecture
-                )
-                provider = GeminiProvider(api_key=api_key)
-                explanation = generate_explanation(evidence_pack, provider)
-
-                text_blocks: list[str] = []
-                if explanation.overview:
-                    text_blocks.append(explanation.overview)
-                if explanation.architecture:
-                    text_blocks.append(explanation.architecture)
-                if explanation.caveats:
-                    text_blocks.append("Caveats:\n  - " + "\n  - ".join(explanation.caveats))
-
-                if text_blocks:
-                    combined_text = "\n\n".join(text_blocks)
-                    indented_text = "\n".join(
-                        "  " + line if line else "" for line in combined_text.split("\n")
-                    )
-                    lines.append(indented_text)
-                else:
-                    lines.append("  No explanation generated.")
-            except Exception as exc:  # noqa: BLE001
-                lines.append("  LLM explanation unavailable:")
-                indented_error = "\n".join(
-                    "  " + line if line else "" for line in str(exc).split("\n")
-                )
-                lines.append(indented_error)
-            lines.append("")
+            lines.extend(_format_explanation(explanation))
+        lines.append("")
 
     return "\n".join(lines)
 
@@ -294,14 +347,19 @@ def main(argv: list[str] | None = None) -> int:
         logger.setLevel(logging.ERROR)
     elif args.verbose:
         setup_logging(verbose=True)
+        logger.setLevel(logging.DEBUG)
     else:
         setup_logging(verbose=False)
+        logger.setLevel(logging.INFO)
 
     load_dotenv()  # Load GEMINI_API_KEY from .env if present
 
     target_path = Path(args.path)
-    if not target_path.exists() or not target_path.is_dir():
+    if not target_path.exists():
         print(f"Error: Directory '{args.path}' does not exist.", file=sys.stderr)
+        return 1
+    if not target_path.is_dir():
+        print(f"Error: '{args.path}' is not a directory.", file=sys.stderr)
         return 1
 
     try:
@@ -310,7 +368,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error analyzing repository: {exc}", file=sys.stderr)
         return 1
 
-    output_text = json.dumps(result, indent=2) if args.json else result
+    if args.json:
+        if not isinstance(result, dict):
+            print("Error producing JSON output.", file=sys.stderr)
+            return 1
+        output_text = json.dumps(result, indent=2)
+    else:
+        output_text = str(result)
 
     if args.output:
         try:

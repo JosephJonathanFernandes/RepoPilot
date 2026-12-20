@@ -1,14 +1,14 @@
 import unittest
-import json
+
+from repopilot.llm import build_prompt, generate_explanation, parse_llm_response
 from repopilot.models import (
-    RepositoryInventory,
-    RepositoryFacts,
-    RunInstructions,
     Architecture,
     RepositoryEvidence,
-    ExplanationResponse
+    RepositoryFacts,
+    RepositoryInventory,
+    RunInstructions,
 )
-from repopilot.llm import generate_explanation, build_prompt, parse_llm_response
+
 
 class MockProvider:
     def __init__(self, response: str):
@@ -19,18 +19,27 @@ class MockProvider:
         self.last_prompt = prompt
         return self._response
 
+
 class TestLLM(unittest.TestCase):
     def setUp(self):
         self.evidence = RepositoryEvidence(
             repository_name="test_repo",
             inventory=RepositoryInventory(
-                root="test_repo", files=[], directories=[], file_statistics={},
-                important_files=[], source_files=[], test_files=[], config_files=[]
+                root="test_repo",
+                files=[],
+                directories=[],
+                file_statistics={},
+                important_files=[],
+                source_files=[],
+                test_files=[],
+                config_files=[],
             ),
-            facts=RepositoryFacts(languages={}, manifests=[], package_managers=[], frameworks=[], dependencies=[]),
+            facts=RepositoryFacts(
+                languages={}, manifests=[], package_managers=[], frameworks=[], dependencies=[]
+            ),
             entrypoints=[],
             run_instructions=RunInstructions(install=[], build=[], run=[], test=[]),
-            architecture=Architecture(directories=[], components=[], relations=[], patterns=[])
+            architecture=Architecture(directories=[], components=[], relations=[], patterns=[]),
         )
 
     def test_build_prompt_contains_evidence(self):
@@ -62,7 +71,9 @@ class TestLLM(unittest.TestCase):
         mock_response = '{"overview": "Partial response"}'
         response = parse_llm_response(mock_response)
         self.assertEqual(response.overview, "Partial response")
-        self.assertEqual(response.architecture, "Not determined from available repository evidence.")
+        self.assertEqual(
+            response.architecture, "Not determined from available repository evidence."
+        )
         self.assertEqual(response.how_to_run, [])
 
     def test_parse_malformed_json_raises_error(self):
@@ -73,9 +84,10 @@ class TestLLM(unittest.TestCase):
         mock_response = '{"overview": "Great repo"}'
         provider = MockProvider(mock_response)
         response = generate_explanation(self.evidence, provider)
-        
+
         self.assertIn("CRITICAL RULES", provider.last_prompt)
         self.assertEqual(response.overview, "Great repo")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

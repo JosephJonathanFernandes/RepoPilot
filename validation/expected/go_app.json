@@ -13,5 +13,10 @@
     "required": [
       "cmd/server/main.go"
     ]
+  },
+  "run_instructions": {
+    "required": [
+      "go run ./cmd/server"
+    ]
   }
 }

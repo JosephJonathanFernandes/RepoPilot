@@ -1,208 +1,274 @@
+"""Benchmark runner comparing RepoPilot (deterministic / +LLM) to direct Gemini."""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
 import json
-import time
 import os
-import subprocess
+import time
 from pathlib import Path
+from typing import Any
+
 from dotenv import load_dotenv
-load_dotenv()
 
-from repopilot.scanner import scan_repository
-from repopilot.facts import extract_facts
-from repopilot.entrypoints import detect_entrypoints
-from repopilot.run_instructions import detect_run_instructions
 from repopilot.architecture import detect_architecture
+from repopilot.entrypoints import detect_entrypoints
 from repopilot.evidence import create_evidence_pack, format_evidence_markdown
-from repopilot.llm import generate_explanation, GeminiProvider
-from research.grading import (
-    grade_entry_point, grade_run_command, grade_framework, match_architecture
+from repopilot.facts import extract_facts
+from repopilot.llm import GeminiProvider
+from repopilot.run_instructions import detect_run_instructions
+from repopilot.scanner import scan_repository
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+SKIPPED_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
+KEY_FILES = [
+    "README.md",
+    "package.json",
+    "pyproject.toml",
+    "go.mod",
+    "pom.xml",
+    "Cargo.toml",
+    "Makefile",
+    "CMakeLists.txt",
+]
+EVIDENCE_MARKERS = (
+    "pyproject.toml",
+    "package.json",
+    "Dockerfile",
+    "go.mod",
+    "pom.xml",
+    "Cargo.toml",
+    "setup.py",
+    "setup.cfg",
 )
-from research.metrics import calculate_abstention_rate, calculate_accuracy, calculate_escr_ucr
 
-def get_repo_tree(repo_path, max_depth=3):
-    """Generates a simple tree representation of the repository."""
-    # Simplified tree generation to avoid massive prompts for large repos
-    cmd = ["cmd", "/c", "tree", "/F", "/A"]
-    try:
-        # Just use tree on Windows
-        result = subprocess.run(cmd, cwd=repo_path, capture_output=True, text=True, timeout=10)
-        # truncate to first 1000 lines to avoid blown context
-        lines = result.stdout.split("\n")
-        return "\n".join(lines[:1000])
-    except Exception:
-        return "Tree too large or failed"
 
-def get_key_files(repo_path):
-    """Reads contents of key files like README, package.json, etc."""
+def _parse_json_response(response_text: str) -> dict[str, Any]:
+    text = response_text.strip()
+    if text.startswith("```"):
+        text = text[3:]
+        if text[:4].lower() == "json":
+            text = text[4:]
+        text = text.lstrip()
+        if text.endswith("```"):
+            text = text[:-3]
+    data = json.loads(text.strip())
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object response")
+    return data
+
+
+def get_repo_tree(repo_path: str | Path, max_depth: int = 3, max_lines: int = 1000) -> str:
+    """Generate a compact deterministic tree representation of the repository."""
+    root = Path(repo_path)
+    lines: list[str] = []
+
+    def walk(directory: Path, depth: int) -> None:
+        if depth > max_depth or len(lines) >= max_lines:
+            return
+        try:
+            entries = sorted(directory.iterdir(), key=lambda entry: entry.name)
+        except OSError:
+            return
+        for entry in entries:
+            if len(lines) >= max_lines:
+                return
+            if entry.name in SKIPPED_DIRS:
+                continue
+            rel = entry.relative_to(root).as_posix()
+            if entry.is_dir():
+                lines.append(f"{rel}/")
+                walk(entry, depth + 1)
+            else:
+                lines.append(rel)
+
+    walk(root, 0)
+    return "\n".join(lines) if lines else "Tree too large or failed"
+
+
+def get_key_files(repo_path: str | Path) -> str:
+    """Read contents of key manifest/docs files (truncated per file)."""
     content = ""
-    key_files = ["README.md", "package.json", "pyproject.toml", "go.mod", "pom.xml", "Cargo.toml", "Makefile", "CMakeLists.txt"]
-    for kf in key_files:
-        p = Path(repo_path) / kf
-        if p.exists() and p.is_file():
+    for key_file in KEY_FILES:
+        path = Path(repo_path) / key_file
+        if path.is_file():
             try:
-                content += f"\n--- {kf} ---\n"
-                with open(p, "r", encoding="utf-8", errors="ignore") as f:
-                    content += f.read()[:2000] # Limit to 2000 chars per file
-            except Exception:
+                with open(path, encoding="utf-8", errors="ignore") as handle:
+                    content += f"\n--- {key_file} ---\n"
+                    content += handle.read()[:2000]
+            except OSError:
                 pass
     return content
 
-def run_gemini_direct(repo_path):
+
+def run_gemini_direct(repo_path: str | Path, api_key: str) -> tuple[dict[str, Any], float]:
     tree = get_repo_tree(repo_path)
     files = get_key_files(repo_path)
-    
-    with open("research/prompts/direct_baseline.txt", "r") as f:
-        prompt_template = f.read()
-        
+
+    prompt_path = PROJECT_ROOT / "research" / "prompts" / "direct_baseline.txt"
+    prompt_template = prompt_path.read_text(encoding="utf-8")
     prompt = prompt_template.replace("{repo_tree}", tree).replace("{file_contents}", files)
-    
+
     start_time = time.time()
     try:
-        provider = GeminiProvider(api_key=os.environ["GEMINI_API_KEY"])
+        provider = GeminiProvider(api_key=api_key)
         response_text = provider.generate(prompt)
-        # Parse JSON
-        import re
-        json_match = re.search(r'```json\n(.*?)\n```', response_text, re.DOTALL)
-        if json_match:
-            data = json.loads(json_match.group(1))
-        else:
-            data = json.loads(response_text)
+        data = _parse_json_response(response_text)
         latency = time.time() - start_time
         return data, latency
-    except Exception as e:
+    except Exception as exc:  # noqa: BLE001
         latency = time.time() - start_time
-        return {"error": str(e)}, latency
+        return {"error": str(exc)}, latency
 
-def run_repopilot_d(repo_path):
+
+def run_repopilot_d(repo_path: str | Path) -> tuple[dict[str, Any], float]:
     start_time = time.time()
-    
-    inventory = scan_repository(repo_path)
+    inventory = scan_repository(str(repo_path))
     facts = extract_facts(inventory)
     entrypoints = detect_entrypoints(inventory, facts)
     run_instructions = detect_run_instructions(inventory, facts, entrypoints)
     architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
-    
     pack = create_evidence_pack(inventory, facts, entrypoints, run_instructions, architecture)
-    
     latency = time.time() - start_time
-    # convert dataclass to dict for serialization
-    import dataclasses
-    def to_dict(obj):
-        if dataclasses.is_dataclass(obj):
-            return dataclasses.asdict(obj)
-        elif isinstance(obj, list):
-            return [to_dict(i) for i in obj]
-        elif isinstance(obj, dict):
-            return {k: to_dict(v) for k, v in obj.items()}
-        return obj
-        
-    return to_dict(pack), latency
+    return dataclasses.asdict(pack), latency
 
-def run_repopilot_d_llm(pack):
-    with open("research/prompts/repopilot_explanation.txt", "r") as f:
-        prompt_template = f.read()
-        
+
+def run_repopilot_d_llm(pack: dict[str, Any], api_key: str) -> tuple[dict[str, Any], float]:
+    prompt_path = PROJECT_ROOT / "research" / "prompts" / "repopilot_explanation.txt"
+    prompt_template = prompt_path.read_text(encoding="utf-8")
     pack_md = format_evidence_markdown(pack)
     prompt = prompt_template.replace("{evidence_pack}", pack_md)
-    
+
     start_time = time.time()
     try:
-        provider = GeminiProvider(api_key=os.environ["GEMINI_API_KEY"])
+        provider = GeminiProvider(api_key=api_key)
         response_text = provider.generate(prompt)
-        import re
-        json_match = re.search(r'```json\n(.*?)\n```', response_text, re.DOTALL)
-        if json_match:
-            data = json.loads(json_match.group(1))
-        else:
-            data = json.loads(response_text)
+        data = _parse_json_response(response_text)
         latency = time.time() - start_time
         return data, latency
-    except Exception as e:
+    except Exception as exc:  # noqa: BLE001
         latency = time.time() - start_time
-        return {"error": str(e)}, latency
+        return {"error": str(exc)}, latency
 
-def format_rp_d_output(pack):
+
+def _entrypoint_evidence(entry: dict[str, Any]) -> str | None:
+    reason = str(entry.get("reason", ""))
+    for marker in EVIDENCE_MARKERS:
+        if marker in reason:
+            return marker
+    path = entry.get("path")
+    return str(path) if path else None
+
+
+def format_rp_d_output(pack: dict[str, Any]) -> dict[str, Any]:
     """Extract standard benchmark fields from deterministic output."""
-    ep = None
-    ep_evidence = None
-    if pack.get("entrypoints"):
-        ep = pack["entrypoints"][0]["path"]
-        ep_evidence = pack["entrypoints"][0]["reason"]
-        
-    rc = None
-    if pack.get("run_instructions"):
-        if pack["run_instructions"].get("run"):
-            rc = pack["run_instructions"]["run"][0]["command"]
-        elif pack["run_instructions"].get("build"):
-            rc = pack["run_instructions"]["build"][0]["command"]
-        
-    arch = None
-    if pack.get("architecture") and pack["architecture"].get("patterns"):
-        arch = pack["architecture"]["patterns"][0]["name"]
-    
+    entrypoints = pack.get("entrypoints", [])
+    entry = entrypoints[0] if entrypoints else None
+
+    run_command = None
+    run_instructions = pack.get("run_instructions", {})
+    if run_instructions.get("run"):
+        run_command = run_instructions["run"][0]["command"]
+    elif run_instructions.get("build"):
+        run_command = run_instructions["build"][0]["command"]
+
+    frameworks = pack.get("facts", {}).get("frameworks", [])
+    framework = frameworks[0] if frameworks else None
+
+    patterns = pack.get("architecture", {}).get("patterns", [])
+    architecture = patterns[0]["name"] if patterns else None
+
     return {
-        "entry_point": ep,
-        "run_command": rc,
-        "framework": None, # RP-D doesn't explicitly output framework as a separate top-level key yet
-        "architecture": arch,
-        "primary_evidence_file": ep_evidence
+        "entry_point": entry["path"] if entry else None,
+        "run_command": run_command,
+        "framework": framework,
+        "architecture": architecture,
+        "primary_evidence_file": _entrypoint_evidence(entry) if entry else None,
     }
 
-def main():
-    print("Loading corpus and ground truth...")
-    with open("research/corpus.json", "r") as f:
-        corpus = json.load(f)
-        
-    with open("research/ground_truth.json", "r") as f:
-        ground_truth_list = json.load(f)
-        
-    ground_truth = {gt["repository"]: gt for gt in ground_truth_list}
-    
-    results = []
-    
-    for idx, repo in enumerate(corpus):
+
+def _resolve_local_path(local_path: str) -> Path:
+    candidate = Path(local_path)
+    if candidate.is_absolute():
+        return candidate
+    return PROJECT_ROOT / candidate
+
+
+def main() -> None:
+    load_dotenv()
+
+    parser = argparse.ArgumentParser(description="Run the RepoPilot research benchmark.")
+    parser.add_argument(
+        "--output",
+        default="research/results/raw/results_v0.2.0.json",
+        help="Path for raw JSON results (relative to project root by default).",
+    )
+    parser.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="Skip the LLM systems and only run the deterministic benchmark.",
+    )
+    parser.add_argument("--limit", type=int, default=0, help="Limit number of repos.")
+    args = parser.parse_args()
+
+    corpus = json.loads((PROJECT_ROOT / "research" / "corpus.json").read_text(encoding="utf-8"))
+    ground_truth_list = json.loads(
+        (PROJECT_ROOT / "research" / "ground_truth.json").read_text(encoding="utf-8")
+    )
+    ground_truth = {item["repository"]: item for item in ground_truth_list}
+
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    use_llm = not args.no_llm and bool(api_key)
+    if not args.no_llm and not api_key:
+        print("GEMINI_API_KEY not configured; skipping LLM systems.")
+
+    results: list[dict[str, Any]] = []
+    corpus_items = corpus[: args.limit] if args.limit > 0 else corpus
+
+    for index, repo in enumerate(corpus_items):
         repo_name = repo["owner_name"]
-        repo_path = repo["local_path"]
-        print(f"[{idx+1}/{len(corpus)}] Analyzing {repo_name}...")
-        
+        repo_path = _resolve_local_path(repo["local_path"])
+        print(f"[{index + 1}/{len(corpus_items)}] Analyzing {repo_name}...")
+
         gt = ground_truth.get(repo_name)
         if not gt:
             print(f"Missing GT for {repo_name}, skipping.")
             continue
-            
-        # Run RP-D
-        pack, rp_d_lat = run_repopilot_d(repo_path)
-        rp_d_res = format_rp_d_output(pack)
-        
-        # Run RP-D+LLM
-        rp_llm_res, rp_llm_lat = run_repopilot_d_llm(pack)
-        
-        # Run Gemini Direct
-        gemini_res, gemini_lat = run_gemini_direct(repo_path)
-        
-        results.append({
-            "repository": repo_name,
-            "ground_truth": gt,
-            "repopilot_d": {
-                "results": rp_d_res,
-                "latency": rp_d_lat
-            },
-            "repopilot_d_llm": {
-                "results": rp_llm_res,
-                "latency": rp_llm_lat + rp_d_lat
-            },
-            "gemini_direct": {
-                "results": gemini_res,
-                "latency": gemini_lat
+
+        pack, rp_d_latency = run_repopilot_d(repo_path)
+        rp_d_result = format_rp_d_output(pack)
+
+        if use_llm:
+            rp_llm_result, rp_llm_latency = run_repopilot_d_llm(pack, api_key)
+            gemini_result, gemini_latency = run_gemini_direct(repo_path, api_key)
+            rp_llm_entry = {
+                "results": rp_llm_result,
+                "latency": rp_llm_latency + rp_d_latency,
             }
-        })
-        
-    # Save raw results
-    output_path = Path("research/results/raw/results_v0.2.0.json")
+            gemini_entry = {"results": gemini_result, "latency": gemini_latency}
+        else:
+            reason = "LLM disabled (--no-llm)" if args.no_llm else "GEMINI_API_KEY not configured"
+            rp_llm_entry = {"results": {"error": reason}, "latency": 0.0}
+            gemini_entry = {"results": {"error": reason}, "latency": 0.0}
+
+        results.append(
+            {
+                "repository": repo_name,
+                "ground_truth": gt,
+                "repopilot_d": {"results": rp_d_result, "latency": rp_d_latency},
+                "repopilot_d_llm": rp_llm_entry,
+                "gemini_direct": gemini_entry,
+            }
+        )
+
+    output_path = Path(args.output)
+    if not output_path.is_absolute():
+        output_path = PROJECT_ROOT / output_path
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w") as f:
-        json.dump(results, f, indent=2)
-        
-    print("Benchmark complete. Raw results saved.")
+    output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"Benchmark complete. Raw results saved to {output_path}")
+
 
 if __name__ == "__main__":
     main()

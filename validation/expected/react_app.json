@@ -23,5 +23,10 @@
     "required": [
       "FRONTEND"
     ]
+  },
+  "run_instructions": {
+    "required": [
+      "yarn install"
+    ]
   }
 }

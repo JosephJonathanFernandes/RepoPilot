@@ -2,81 +2,89 @@
 
 **A deterministic repository intelligence engine with evidence-backed LLM explanations.**
 
-RepoPilot analyzes unfamiliar codebases and instantly tells you what the project is, how it's structured, where it starts, and how to run it. It builds a provable chain of evidence directly from the repository's structure before ever consulting an LLM.
+RepoPilot analyzes unfamiliar codebases and tells you what the project is, how it is structured, where it starts, and how to run it. It builds a factual, inspectable chain of evidence directly from the repository's structure before ever consulting an LLM.
 
 ---
 
 ## Example Output
 
-When you run RepoPilot against a repository (e.g., a Python CLI tool like `black`), you get a clean, actionable map of the codebase:
+Running RepoPilot against a FastAPI service produces a concise map of the codebase:
 
 ```text
 RepoPilot
 ----------------------------------------
 
 PROJECT
-  Python CLI_SCRIPT application
+  Python BACKEND_API application
 
 HOW TO RUN
-  black {source_file_or_directory}
+  uvicorn app.main:app --reload
   Confidence: HIGH
 
 INSTALL
-  pip install .
+  python -m venv venv
+  Confidence: HIGH
+
+TEST
+  python -m unittest discover
+  Confidence: LOW
 
 ENTRY POINTS
 
-  HIGH   pyproject.toml
-         pyproject.toml defines console scripts
-
-  HIGH   src/black/__init__.py
-         Contains __main__ execution entry point
+  MEDIUM app/main.py
+         Conventional Python entry-point filename (main.py)
 
 ARCHITECTURE
-  CLI_SCRIPT (HIGH)
+  BACKEND_API (HIGH)
 
 KEY COMPONENTS
-  src/
-  tests/
-  docs/
-  scripts/
-  .github/
+  app/models/
+  app/routes/
+  app/services/
 
 DEPENDENCIES
-  click
-  mypy-extensions
-  packaging
-  pathspec
-  platformdirs
-  pytokens
-  tomli
-  typing-extensions
+  fastapi
+  uvicorn
 
 EVIDENCE
-  pyproject.toml
-  src/black/__init__.py
   README.md
-  tests/
-  docs/
+  app/main.py
+  app/models/
+  app/routes/
+  app/services/
+  requirements.txt
 ```
 
 ## Why RepoPilot?
 
-Most "AI repository tools" simply feed raw files into an LLM and hope for the best. This approach is prone to hallucination, easily confused by boilerplate, and impossible to debug.
+Most "AI repository tools" simply feed raw files into an LLM and hope for the best. That approach is prone to hallucination, easily confused by boilerplate, and hard to debug.
 
 RepoPilot takes a different approach:
 
-1. **Deterministic First**: A hand-crafted static-analysis engine builds a factual inventory of the repository — no guessing, no hallucination.
-2. **Evidence-Backed**: Every conclusion (e.g., "This is a React app") is tied to specific, observable evidence (e.g., `package.json` contains `react-scripts`).
-3. **Optional LLM**: Only *after* the deterministic facts are gathered can an optional LLM be invoked to provide a high-level explanation of *why* the repository is structured the way it is. **The LLM is an explanatory layer, not the authority.**
+1. **Deterministic first**: A static-analysis engine builds a factual inventory of the repository with no guessing.
+2. **Evidence-backed**: Every conclusion (for example, "this is a FastAPI app") is tied to observable evidence (for example, `requirements.txt` lists `fastapi`).
+3. **Optional LLM**: Only after the deterministic facts are gathered can an optional LLM explain *why* the repository is structured the way it is. **The LLM is an explanatory layer, not the authority.**
 
 ## Installation
+
+Requires Python 3.9 or newer.
 
 ### From source (development)
 
 ```bash
 git clone https://github.com/yourusername/RepoPilot.git
 cd RepoPilot
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows (PowerShell):
+# .venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+
+For a regular non-editable install:
+
+```bash
 pip install .
 ```
 
@@ -99,9 +107,13 @@ cp .env.example .env
 # edit .env with your key
 ```
 
-RepoPilot automatically loads `.env` via `python-dotenv`, so no extra configuration is needed.
+RepoPilot automatically loads `.env` via `python-dotenv`, so no extra configuration is needed. Deterministic analysis works without any API key.
 
 ## Usage
+
+```text
+repopilot [PATH] [--explain] [--json] [--output FILE] [--quiet] [--verbose] [--version]
+```
 
 Analyze a repository deterministically:
 
@@ -121,11 +133,13 @@ Append an LLM-powered explanation (requires `GEMINI_API_KEY`):
 repopilot /path/to/repository --explain
 ```
 
-Output as JSON (useful for scripting/integration):
+Output as JSON (useful for scripting and integration):
 
 ```bash
 repopilot /path/to/repository --json
 ```
+
+The JSON payload contains `inventory`, `facts`, `entrypoints`, `run_instructions`, and `architecture`. With `--explain --json`, an additional `explanation` object is included; if the LLM call fails, it contains an `error` message instead of aborting the analysis.
 
 Write output to a file:
 
@@ -145,51 +159,67 @@ Enable debug logging:
 repopilot --verbose
 ```
 
+Print the version:
+
+```bash
+repopilot --version
+```
+
 ## How It Works
 
 RepoPilot operates in a strict, sequential pipeline:
 
 ```text
-                  ┌──────────────────┐
-                  │    Repository    │
-                  └────────┬─────────┘
-                           ↓
-                  ┌──────────────────┐
-                  │     Scanner      │
-                  └────────┬─────────┘
-                           ↓
-         ┌─────────────────┴─────────────────┐
-         ↓                 ↓                 ↓
+                  +------------------+
+                  |    Repository    |
+                  +--------+---------+
+                           |
+                  +--------v---------+
+                  |     Scanner      |
+                  +--------+---------+
+                           |
+         +-----------------+-----------------+
+         |                 |                 |
        Facts          Entry Points     Run Instructions
-         └─────────────────┬─────────────────┘
-                           ↓
+         +-----------------+-----------------+
+                           |
                      Architecture
-                           ↓
+                           |
                      Evidence Pack
-                           ↓
-                 ┌─────────┴─────────┐
-                 ↓                   ↓
+                           |
+                 +---------+---------+
+                 |                   |
          Deterministic Output    Optional LLM
-                                     ↓
+                                     |
                                Explanation
 ```
 
 ### Deterministic Analysis Layers
 
-- **Scanner**: Safely traverses the repository, ignoring common noise (e.g., `.git`, `node_modules`, `.venv`) to build a clean file inventory.
-- **Facts**: Extracts foundational ground truth, such as primary languages, package managers, manifests, frameworks, and declared dependencies.
-- **Entry Points**: Locates the true starting points of the application (e.g., `main.go`, `src/index.js`, `__main__.py`, `package.json` `bin` fields).
-- **Run Instructions**: Derives the most likely commands to install, build, run, and test the application (from README code blocks, `package.json` scripts, manifests, Makefiles, Dockerfiles).
-- **Architecture**: Classifies the repository into broad architectural patterns (e.g., `BACKEND_API`, `FRONTEND`, `CLI_SCRIPT`, `LIBRARY`, `MONOREPO`).
+- **Scanner**: Safely traverses the repository, respects `.gitignore`, and ignores common noise (for example `.git`, `node_modules`, `.venv`, build caches) to build a clean file inventory with line counts.
+- **Facts**: Extracts ground truth such as primary languages, package managers, manifests, frameworks, and declared dependencies.
+- **Entry Points**: Locates application starting points (for example `main.go`, `src/index.js`, `__main__.py`, `package.json` `main`/`bin`, resolved `pyproject.toml` console scripts, and Dockerfile entrypoints).
+- **Run Instructions**: Derives likely install, build, run, and test commands from README/Markdown/reStructuredText sections, `package.json` scripts, Python/Node/Go/Rust/Maven manifests, Makefiles, and Dockerfiles.
+- **Architecture**: Classifies the repository into broad patterns (`BACKEND_API`, `FRONTEND`, `CLI_SCRIPT`, `LIBRARY`, `MONOREPO`, `AMBIGUOUS`) and identifies recognizable components and import relationships.
+
+### Supported Ecosystems
+
+- **Python**: `requirements.txt`, `pyproject.toml` (PEP 621, optional dependencies, dependency groups, Poetry), `setup.py`, `setup.cfg`, `Pipfile`, `poetry.lock`, `uv.lock`
+- **JavaScript/TypeScript**: `package.json`, npm/yarn/pnpm/bun lockfiles, conventional entries, built-artifact-to-source resolution
+- **Go**: `go.mod`, root and nested `package main` commands
+- **Rust**: `Cargo.toml`, `src/main.rs`, and named binaries in `src/bin/`
+- **Java**: Maven `pom.xml`, `mvnw` wrapper detection, Spring Boot framework/backend classification
+- **Other source languages**: C/C++, C#, Ruby, PHP, Kotlin, Swift
+- **Build/runtime tooling**: Dockerfiles, docker-compose, Makefiles
 
 ### Confidence & Evidence
 
-RepoPilot assigns a **Confidence Level** (`HIGH`, `MEDIUM`, `LOW`) to its findings. It also makes a critical distinction between observed and referenced files:
+RepoPilot assigns a confidence level (`HIGH`, `MEDIUM`, `LOW`) to findings. It also distinguishes between observed and referenced files:
 
 - **OBSERVED**: The file physically exists in the repository.
-- **REFERENCED**: The file is explicitly declared in a configuration (like a build target in `package.json`), even if the physical artifact is not committed to source control.
+- **REFERENCED**: The file is explicitly declared in configuration (such as a build target in `package.json`) even if the build artifact is not committed to source control.
 
-This prevents RepoPilot from silently ignoring valid entry points simply because a project hasn't been built yet.
+This prevents RepoPilot from silently ignoring valid entry points simply because a project has not been built yet.
 
 ## What RepoPilot does NOT do (Limitations)
 
@@ -203,48 +233,64 @@ To maintain safety and rigor, RepoPilot operates with strict boundaries:
 
 ## Development & Testing
 
-RepoPilot features a rigorous, multi-tiered validation suite.
+RepoPilot features a multi-tiered validation suite.
 
 ```bash
+# Install development dependencies
+pip install -e ".[dev]"
+
 # 1. Run unit tests
 python -m pytest tests/
 
-# 2. Run synthetic validation
-# Validates the deterministic engine against known-good mock repositories
+# 2. Run synthetic validation against known-good mock repositories
 python -m validation.runner
+
+# 3. Build distributions
+python -m build
 ```
 
 ### Linting & Type Checking
 
 ```bash
-# Lint
-ruff check repopilot tests
-ruff format --check repopilot tests
+# Lint and formatting
+ruff check repopilot tests validation research
+ruff format --check repopilot tests validation research
 
 # Type check
 mypy repopilot
 ```
 
-*(Note: Live evaluations against real GitHub repositories are kept in a separate, manual research workflow to prevent CI brittleness.)*
+Synthetic validation writes reports to `validation/results/latest.json` and `validation/results/latest.md`.
+
+Live evaluations against real GitHub repositories are kept in a separate, manual research workflow to prevent CI brittleness:
+
+```bash
+# Run the deterministic benchmark without LLM calls (e.g. first two corpus entries)
+python -m research.benchmark_runner --no-llm --limit 2 --output research/results/raw/results.json
+
+# Summarize benchmark results
+python -m research.scripts.analyze_results --input research/results/raw/results.json
+```
 
 ## Project Structure
 
-```
-repopilot/          # Core package
-  cli.py            # Command-line interface (single entry point)
-  scanner.py        # Repository file inventory scanner
-  facts.py          # Language/manifest/dependency extraction
-  entrypoints.py    # Application entry-point detection
-  run_instructions.py  # Install/build/run/test command inference
-  architecture.py   # Architecture pattern & component detection
-  evidence.py       # Evidence pack assembly for LLM layer
-  llm.py            # Optional Gemini-based explanations
-  models.py         # Shared data models
-  utils.py          # Shared utilities (logging, confidence sorting)
-  __main__.py       # `python -m repopilot` support
-tests/              # Unit tests (unittest/pytest compatible)
-validation/         # Synthetic + real-repo validation scenarios
-research/           # Benchmarking against ground-truth corpus
+```text
+repopilot/              # Core package
+  cli.py                # Command-line interface (single entry point)
+  scanner.py            # Repository file inventory scanner
+  facts.py              # Language/manifest/dependency extraction
+  entrypoints.py        # Application entry-point detection
+  run_instructions.py   # Install/build/run/test command inference
+  architecture.py       # Architecture pattern, component & relation detection
+  evidence.py           # Evidence pack assembly and Markdown formatting
+  llm.py                # Optional Gemini-based explanations
+  models.py             # Shared data models
+  utils.py              # Shared utilities (logging, confidence sorting, TOML loading)
+  __main__.py           # `python -m repopilot` support
+  scan.py               # Backwards-compatible CLI entry point
+tests/                  # Unit tests (unittest/pytest compatible)
+validation/             # Synthetic + real-repo validation scenarios
+research/               # Benchmarking against ground-truth corpus
 ```
 
 ## License
