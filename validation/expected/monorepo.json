@@ -11,5 +11,12 @@
     "required": [
       "MONOREPO"
     ]
+  },
+  "workspaces": {
+    "required": [
+      "apps/api",
+      "apps/web",
+      "packages/ui"
+    ]
   }
 }

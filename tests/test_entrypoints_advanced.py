@@ -145,6 +145,112 @@ other = "myapp.missing:main"
         self.assertEqual([ep.path for ep in eps], ["valid.go"])
         self.assertEqual(eps[0].type, "go_main")
 
+    def test_rust_build_script_and_auxiliary_directories_are_ignored(self) -> None:
+        (self.root / "build.rs").write_text("fn main() {}\n", encoding="utf-8")
+        (self.root / "native" / "build.rs").parent.mkdir(parents=True)
+        (self.root / "native" / "build.rs").write_text("fn main() {}\n", encoding="utf-8")
+        for directory in (
+            "examples/demo",
+            "samples/one",
+            "benches/bench",
+            "fixtures/case",
+            "fuzz/targets",
+            "stress-test/case",
+            "cmake",
+            "tools/harness",
+            "scripts/generate",
+        ):
+            path = self.root / directory
+            path.mkdir(parents=True, exist_ok=True)
+            (path / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+
+        eps = self._eps()
+
+        self.assertEqual(eps, [])
+
+    def test_root_main_go_outranks_nested_helper_entries(self) -> None:
+        (self.root / "main.go").write_text("package main\n\nfunc main() {}\n", encoding="utf-8")
+        (self.root / "aaa").mkdir()
+        (self.root / "aaa" / "helper.go").write_text(
+            "package main\n\nfunc main() {}\n", encoding="utf-8"
+        )
+
+        eps = self._eps()
+
+        self.assertEqual(eps[0].path, "main.go")
+        self.assertEqual([ep.path for ep in eps], ["main.go", "aaa/helper.go"])
+
+    def test_setup_py_is_not_an_application_entry_point(self) -> None:
+        (self.root / "setup.py").write_text(
+            "if __name__ == '__main__':\n    print('package setup')\n", encoding="utf-8"
+        )
+        pkg = self.root / "src" / "demo"
+        pkg.mkdir(parents=True)
+        (pkg / "__init__.py").write_text(
+            "if __name__ == '__main__':\n    print('package main')\n", encoding="utf-8"
+        )
+
+        eps = self._eps()
+
+        self.assertEqual([ep.path for ep in eps], ["src/demo/__init__.py"])
+
+    def test_java_sources_below_samples_package_are_detected(self) -> None:
+        source = (
+            self.root
+            / "src"
+            / "main"
+            / "java"
+            / "org"
+            / "springframework"
+            / "samples"
+            / "petclinic"
+            / "PetClinicApplication.java"
+        )
+        source.parent.mkdir(parents=True)
+        source.write_text(
+            "public class PetClinicApplication {\n"
+            "    public static void main(String[] args) {}\n"
+            "}\n",
+            encoding="utf-8",
+        )
+
+        eps = self._eps()
+
+        self.assertEqual(len(eps), 1)
+        self.assertEqual(eps[0].type, "java_main")
+        self.assertEqual(
+            eps[0].path,
+            "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        )
+
+    def test_cargo_bin_targets_from_manifest(self) -> None:
+        (self.root / "Cargo.toml").write_text(
+            "[package]\n"
+            'name = "workspace-root"\n'
+            'version = "0.1.0"\n'
+            "\n[[bin]]\n"
+            'name = "runner"\n'
+            'path = "tools/runner/main.rs"\n'
+            "\n[[bin]]\n"
+            'name = "server"\n',
+            encoding="utf-8",
+        )
+        (self.root / "tools" / "runner").mkdir(parents=True)
+        (self.root / "tools" / "runner" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+        (self.root / "src" / "bin" / "server").mkdir(parents=True)
+        (self.root / "src" / "bin" / "server" / "main.rs").write_text(
+            "fn main() {}\n", encoding="utf-8"
+        )
+
+        eps = self._eps()
+        by_path = {ep.path: ep for ep in eps}
+
+        self.assertEqual(by_path["tools/runner/main.rs"].confidence, "HIGH")
+        self.assertIn("runner", by_path["tools/runner/main.rs"].reason)
+        self.assertEqual(by_path["src/bin/server/main.rs"].confidence, "HIGH")
+        self.assertIn("server", by_path["src/bin/server/main.rs"].reason)
+        self.assertEqual(eps[0].path, "tools/runner/main.rs")
+
 
 if __name__ == "__main__":
     unittest.main()

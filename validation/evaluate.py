@@ -15,6 +15,7 @@ from repopilot.facts import extract_facts
 from repopilot.llm import GeminiProvider, generate_explanation
 from repopilot.run_instructions import detect_run_instructions
 from repopilot.scanner import scan_repository
+from repopilot.workspaces import detect_workspaces
 
 
 def evaluate(repo: str) -> None:
@@ -27,10 +28,20 @@ def evaluate(repo: str) -> None:
     print(f"Running deterministic scan on {repo}...")
     inventory = scan_repository(str(Path(repo)))
     facts = extract_facts(inventory)
+    workspaces = detect_workspaces(inventory)
     entrypoints = detect_entrypoints(inventory, facts)
     run_instructions = detect_run_instructions(inventory, facts, entrypoints)
-    architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
-    evidence = create_evidence_pack(inventory, facts, entrypoints, run_instructions, architecture)
+    architecture = detect_architecture(
+        inventory, facts, entrypoints, run_instructions, workspaces=workspaces
+    )
+    evidence = create_evidence_pack(
+        inventory,
+        facts,
+        entrypoints,
+        run_instructions,
+        architecture,
+        workspaces=workspaces,
+    )
 
     print("Sending evidence to LLM...")
     provider = GeminiProvider(api_key=api_key)

@@ -230,6 +230,7 @@ def get_scenarios() -> list[Scenario]:
                     ]
                 },
                 "architecture_patterns": {"required": ["MONOREPO"]},
+                "workspaces": {"required": ["apps/api", "apps/web", "packages/ui"]},
             },
         ),
         Scenario(

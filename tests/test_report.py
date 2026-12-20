@@ -14,6 +14,8 @@ from repopilot.models import (
     RepositoryInventory,
     RunInstruction,
     RunInstructions,
+    Workspace,
+    WorkspacePackage,
 )
 from repopilot.report import format_explanation_markdown, format_markdown_report
 
@@ -198,6 +200,54 @@ class TestMarkdownReport(unittest.TestCase):
         self.assertIn("No specialized components detected.", report)
         self.assertIn("No external dependencies detected.", report)
         self.assertIn("## Evidence\n\nNone", report)
+
+    def test_workspaces_section(self) -> None:
+        workspaces = [
+            Workspace(
+                declaration="package.json",
+                ecosystem="npm",
+                patterns=["packages/*"],
+                packages=[
+                    WorkspacePackage(
+                        path="packages/ui",
+                        name="@demo/ui",
+                        ecosystem="npm",
+                        manifest="packages/ui/package.json",
+                        version="1.2.3",
+                    ),
+                    WorkspacePackage(
+                        path="packages/empty",
+                        name="demo | pipe",
+                        ecosystem="npm",
+                        manifest="packages/empty/package.json",
+                    ),
+                ],
+            ),
+            Workspace(
+                declaration="pnpm-workspace.yaml",
+                ecosystem="pnpm",
+                patterns=["missing/*"],
+                packages=[],
+            ),
+        ]
+
+        report = format_markdown_report(
+            _inventory(),
+            _facts(),
+            [],
+            RunInstructions(install=[], build=[], run=[], test=[]),
+            Architecture(directories=[], components=[], relations=[], patterns=[]),
+            workspaces=workspaces,
+        )
+
+        section = report.split("## Workspaces", 1)[1].split("## Architecture", 1)[0]
+        self.assertIn("### `package.json` (npm)", section)
+        self.assertIn("| `packages/ui` | @demo/ui | 1.2.3 | `packages/ui/package.json` |", section)
+        self.assertIn(
+            "| `packages/empty` | demo \\| pipe |  | `packages/empty/package.json` |", section
+        )
+        self.assertIn("### `pnpm-workspace.yaml` (pnpm)", section)
+        self.assertIn("No workspace packages matched the declared patterns.", section)
 
     def test_explanation_markdown(self) -> None:
         explanation = ExplanationResponse(

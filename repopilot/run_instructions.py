@@ -24,6 +24,37 @@ README_FILENAMES = ("README.md", "README.rst", "README.txt")
 GO_CMD_MIN_PARTS = 3
 _RST_UNDERLINE_RE = re.compile(r"^[=\-~^\"']{3,}$")
 _FENCE_PREFIXES = ("```", "~~~")
+_SHELL_FENCE_LANGUAGES = frozenset(
+    {
+        "",
+        "bash",
+        "sh",
+        "shell",
+        "zsh",
+        "fish",
+        "console",
+        "shell-session",
+        "terminal",
+        "command",
+        "cmd",
+        "bat",
+        "batch",
+        "powershell",
+        "ps",
+        "ps1",
+        "text",
+        "txt",
+        "plain",
+        "plaintext",
+    }
+)
+
+
+def _language_allowed(info: str) -> bool:
+    if not info:
+        return True
+    language = info.split(maxsplit=1)[0].strip("{}").lower()
+    return language in _SHELL_FENCE_LANGUAGES
 
 
 def _classify_readme_heading(header_text: str) -> str | None:
@@ -40,6 +71,13 @@ def _classify_readme_heading(header_text: str) -> str | None:
     return None
 
 
+def _is_env_assignment(command: str) -> bool:
+    """Return True for standalone ``export VAR=...`` lines without chained commands."""
+    if not re.match(r"^export\s+[A-Za-z_][A-Za-z0-9_]*=", command):
+        return False
+    return "&&" not in command and ";" not in command
+
+
 def _record_readme_command(commands: dict[str, list[str]], category: str, stripped: str) -> None:
     if not stripped or stripped.startswith("#"):
         return
@@ -47,6 +85,8 @@ def _record_readme_command(commands: dict[str, list[str]], category: str, stripp
     if command.startswith(("$ ", "> ")):
         command = command[2:].strip()
     if not command or command.startswith(("git clone ", "cd ")):
+        return
+    if _is_env_assignment(command):
         return
     commands[category].append(command)
 
@@ -61,7 +101,9 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
     lines = content.splitlines()
     current_cat: str | None = None
     in_code_block = False
+    code_block_allowed = True
     in_rst_code_block = False
+    rst_code_allowed = True
     index = 0
 
     while index < len(lines):
@@ -71,7 +113,8 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
         if in_code_block:
             if stripped.startswith(_FENCE_PREFIXES):
                 in_code_block = False
-            elif current_cat:
+                code_block_allowed = True
+            elif current_cat and code_block_allowed:
                 _record_readme_command(commands, current_cat, stripped)
             index += 1
             continue
@@ -81,15 +124,16 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
                 index += 1
                 continue
             if raw_line[:1] in (" ", "\t"):
-                if current_cat:
+                if current_cat and rst_code_allowed:
                     _record_readme_command(commands, current_cat, stripped)
                 index += 1
                 continue
             in_rst_code_block = False
+            rst_code_allowed = True
 
         if stripped.startswith(_FENCE_PREFIXES):
-            if current_cat:
-                in_code_block = True
+            in_code_block = True
+            code_block_allowed = _language_allowed(stripped.lstrip("`~"))
             index += 1
             continue
 
@@ -97,6 +141,12 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
             current_cat and stripped.endswith("::")
         ):
             in_rst_code_block = True
+            rst_info = ""
+            for directive in (".. code-block::", ".. code::"):
+                if stripped.startswith(directive):
+                    rst_info = stripped[len(directive) :].strip()
+                    break
+            rst_code_allowed = _language_allowed(rst_info)
             index += 1
             continue
 
@@ -435,6 +485,15 @@ def detect_run_instructions(
             elif ep.path.startswith("src/bin/") and ep.path.endswith(".rs"):
                 rest = ep.path[len("src/bin/") : -len(".rs")]
                 bin_name = rest.split("/")[0]
+                add(
+                    run,
+                    f"cargo run --bin {bin_name}",
+                    "Run Rust binary",
+                    "MEDIUM",
+                    f"rust_main entry point {ep.path}",
+                )
+            elif ep.path.endswith("/src/main.rs"):
+                bin_name = ep.path.split("/")[-3]
                 add(
                     run,
                     f"cargo run --bin {bin_name}",

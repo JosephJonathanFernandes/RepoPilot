@@ -73,6 +73,7 @@ class TestCLI(unittest.TestCase):
                 "inventory",
                 "facts",
                 "metadata",
+                "workspaces",
                 "entrypoints",
                 "run_instructions",
                 "architecture",
@@ -226,6 +227,40 @@ class TestCLI(unittest.TestCase):
     def test_invalid_output_format_raises(self) -> None:
         with self.assertRaises(ValueError):
             analyze(self.root, output_format="xml")
+
+    def test_workspaces_in_json_human_and_markdown_outputs(self) -> None:
+        (self.root / "package.json").write_text(
+            json.dumps({"name": "root", "workspaces": ["packages/*"]}),
+            encoding="utf-8",
+        )
+        pkg = self.root / "packages" / "ui"
+        pkg.mkdir(parents=True)
+        (pkg / "package.json").write_text(
+            json.dumps({"name": "@demo/ui", "version": "1.2.0"}),
+            encoding="utf-8",
+        )
+
+        code, stdout, _ = self._run_main([str(self.root), "--json", "--quiet"])
+        self.assertEqual(code, 0)
+        payload = json.loads(stdout)
+        self.assertEqual(len(payload["workspaces"]), 1)
+        workspace = payload["workspaces"][0]
+        self.assertEqual(workspace["declaration"], "package.json")
+        self.assertEqual(workspace["ecosystem"], "npm")
+        self.assertEqual(workspace["packages"][0]["path"], "packages/ui")
+        self.assertEqual(workspace["packages"][0]["name"], "@demo/ui")
+        self.assertEqual(workspace["packages"][0]["version"], "1.2.0")
+
+        code, stdout, _ = self._run_main([str(self.root), "--quiet"])
+        self.assertEqual(code, 0)
+        self.assertIn("WORKSPACES", stdout)
+        self.assertIn("packages/ui (@demo/ui 1.2.0)", stdout)
+
+        code, stdout, _ = self._run_main([str(self.root), "--format", "markdown", "--quiet"])
+        self.assertEqual(code, 0)
+        self.assertIn("## Workspaces", stdout)
+        self.assertIn("### `package.json` (npm)", stdout)
+        self.assertIn("| `packages/ui` | @demo/ui | 1.2.0 | `packages/ui/package.json` |", stdout)
 
 
 if __name__ == "__main__":

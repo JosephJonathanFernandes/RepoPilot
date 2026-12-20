@@ -13,6 +13,7 @@ from repopilot.models import (
     RepositoryInventory,
     RunInstruction,
     RunInstructions,
+    Workspace,
 )
 from repopilot.utils import CONFIDENCE_ORDER
 
@@ -119,6 +120,7 @@ def format_markdown_report(
     architecture: Architecture,
     *,
     metadata: ProjectMetadata | None = None,
+    workspaces: list[Workspace] | None = None,
 ) -> str:
     """Render the deterministic analysis as a shareable Markdown report."""
     metadata = metadata or ProjectMetadata()
@@ -192,6 +194,25 @@ def format_markdown_report(
                 f"{entry.existence} | {_escape_cell(entry.reason)} |"
             )
         lines.append("")
+
+    if workspaces:
+        lines.append("## Workspaces")
+        lines.append("")
+        for workspace in workspaces:
+            lines.append(f"### `{workspace.declaration}` ({workspace.ecosystem})")
+            lines.append("")
+            if not workspace.packages:
+                lines.append("No workspace packages matched the declared patterns.")
+                lines.append("")
+                continue
+            lines.append("| Path | Name | Version | Manifest |")
+            lines.append("| --- | --- | --- | --- |")
+            for package in workspace.packages:
+                lines.append(
+                    f"| `{package.path}` | {_escape_cell(package.name)} | "
+                    f"{_escape_cell(package.version)} | `{package.manifest}` |"
+                )
+            lines.append("")
 
     lines.append("## Architecture")
     lines.append("")

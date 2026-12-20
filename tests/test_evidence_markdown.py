@@ -14,6 +14,8 @@ from repopilot.models import (
     RepositoryInventory,
     RunInstruction,
     RunInstructions,
+    Workspace,
+    WorkspacePackage,
 )
 
 
@@ -118,6 +120,63 @@ class TestEvidenceMarkdown(unittest.TestCase):
         self.assertIn("None (AMBIGUOUS)", markdown)
         self.assertNotIn("## Key Components", markdown)
         self.assertIn("- Source files:\n  - ", markdown)
+
+    def test_workspace_pack_formatting(self) -> None:
+        inventory = RepositoryInventory(
+            root="mono",
+            files=[],
+            directories=[],
+            file_statistics={},
+            important_files=[],
+            source_files=[],
+            test_files=[],
+            config_files=[],
+        )
+        facts = RepositoryFacts(
+            languages={},
+            manifests=[],
+            package_managers=[],
+            frameworks=[],
+            dependencies=[],
+        )
+        workspaces = [
+            Workspace(
+                declaration="package.json",
+                ecosystem="npm",
+                packages=[
+                    WorkspacePackage(
+                        path="packages/ui",
+                        name="@demo/ui",
+                        ecosystem="npm",
+                        manifest="packages/ui/package.json",
+                        version="1.0.0",
+                    )
+                ],
+            ),
+            Workspace(
+                declaration="go.work",
+                ecosystem="go",
+                packages=[],
+            ),
+        ]
+        pack = dataclasses.asdict(
+            create_evidence_pack(
+                inventory,
+                facts,
+                [],
+                RunInstructions(install=[], build=[], run=[], test=[]),
+                Architecture(directories=[], components=[], relations=[], patterns=[]),
+                workspaces=workspaces,
+            )
+        )
+
+        markdown = format_evidence_markdown(pack)
+
+        self.assertIn("## Workspaces Detected by Deterministic Layer", markdown)
+        self.assertIn("- **package.json** (npm)", markdown)
+        self.assertIn("  - `packages/ui` — @demo/ui 1.0.0 (packages/ui/package.json)", markdown)
+        self.assertIn("- **go.work** (go)", markdown)
+        self.assertIn("  - No packages matched declared patterns", markdown)
 
     def test_truncates_dependencies_components_and_source_files(self) -> None:
         dependencies = [{"name": f"dep{i}"} for i in range(55)]

@@ -18,6 +18,7 @@ from repopilot.models import (
     RepositoryFacts,
     RepositoryInventory,
     RunInstructions,
+    Workspace,
 )
 
 PURPOSE_MAP = {
@@ -61,6 +62,7 @@ PURPOSE_MAP = {
 
 MAX_FILE_SIZE_BYTES = 200 * 1024
 MAX_COMPONENT_DEPTH = 2
+MIN_MONOREPO_WORKSPACE_PACKAGES = 2
 CLI_ENTRY_TYPES = (
     "cli_entry",
     "python_script",
@@ -171,6 +173,8 @@ def detect_architecture(
     facts: RepositoryFacts,
     entrypoints: list[EntryPoint],
     run_insts: RunInstructions,
+    *,
+    workspaces: list[Workspace] | None = None,
 ) -> Architecture:
     root = Path(inventory.root)
     source_file_set = set(inventory.source_files)
@@ -328,13 +332,29 @@ def detect_architecture(
     # --- 5. Architecture pattern detection ---
     patterns: list[ArchitecturePattern] = []
 
+    declared_workspaces = list(workspaces or [])
+    has_declared_packages = any(
+        len(workspace.packages) >= MIN_MONOREPO_WORKSPACE_PACKAGES
+        for workspace in declared_workspaces
+    )
+    declared_workspace_evidence: list[str] = []
+    if has_declared_packages:
+        package_count = sum(len(workspace.packages) for workspace in declared_workspaces)
+        declarations = ", ".join(
+            sorted({workspace.declaration for workspace in declared_workspaces})
+        )
+        declared_workspace_evidence.append(
+            f"Declares {package_count} workspace packages via {declarations}"
+        )
     is_monorepo = "packages" in categories_found or "apps" in categories_found
     if is_monorepo:
+        monorepo_evidence = ["Contains packages/ or apps/ directories"]
+        monorepo_evidence.extend(declared_workspace_evidence)
         patterns.append(
             ArchitecturePattern(
                 name="MONOREPO",
                 confidence="HIGH",
-                evidence=["Contains packages/ or apps/ directories"],
+                evidence=monorepo_evidence,
             )
         )
 
@@ -392,7 +412,17 @@ def detect_architecture(
             )
         )
 
-    has_lib_entry = any(ep.type in ("package_entry", "library_entry") for ep in entrypoints)
+    has_lib_entry = any(
+        ep.type
+        in (
+            "package_entry",
+            "library_entry",
+            "javascript_entry",
+            "typescript_entry",
+            "source_entry",
+        )
+        for ep in entrypoints
+    )
     is_lib_manifest = any(
         manifest in facts.manifests
         for manifest in (
@@ -411,6 +441,15 @@ def detect_architecture(
                 name="LIBRARY",
                 confidence="MEDIUM",
                 evidence=["Contains library-oriented manifest or package entry"],
+            )
+        )
+
+    if declared_workspace_evidence and not any(p.name == "MONOREPO" for p in patterns):
+        patterns.append(
+            ArchitecturePattern(
+                name="MONOREPO",
+                confidence="HIGH",
+                evidence=declared_workspace_evidence,
             )
         )
 

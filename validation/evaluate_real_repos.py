@@ -18,6 +18,7 @@ from repopilot.facts import extract_facts
 from repopilot.llm import GeminiProvider, generate_explanation
 from repopilot.run_instructions import detect_run_instructions
 from repopilot.scanner import scan_repository
+from repopilot.workspaces import detect_workspaces
 
 REPOSITORIES = [
     {
@@ -101,9 +102,12 @@ def run_evaluation(repo: dict[str, str], use_llm: bool) -> None:
     t0 = time.time()
     inventory = scan_repository(str(repo_dir))
     facts = extract_facts(inventory)
+    workspaces = detect_workspaces(inventory)
     entrypoints = detect_entrypoints(inventory, facts)
     run_instructions = detect_run_instructions(inventory, facts, entrypoints)
-    architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
+    architecture = detect_architecture(
+        inventory, facts, entrypoints, run_instructions, workspaces=workspaces
+    )
     scan_time = time.time() - t0
 
     repo_size_bytes = get_dir_size(str(repo_dir))
@@ -123,7 +127,12 @@ def run_evaluation(repo: dict[str, str], use_llm: bool) -> None:
             print(f"Running LLM explanation for {repo['name']}...")
             t1 = time.time()
             evidence = create_evidence_pack(
-                inventory, facts, entrypoints, run_instructions, architecture
+                inventory,
+                facts,
+                entrypoints,
+                run_instructions,
+                architecture,
+                workspaces=workspaces,
             )
             llm = GeminiProvider(api_key=api_key)
             try:

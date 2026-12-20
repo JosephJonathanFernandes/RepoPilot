@@ -65,7 +65,31 @@ def _is_test_or_example(path_str: str) -> bool:
         "__tests__",
         "__test__",
     }
-    if any(part in strict_skip for part in parts):
+    # These auxiliary/support directory names are safe to skip at any depth.
+    any_depth_skip = {
+        "examples",
+        "benches",
+        "benchmarks",
+        "benchmark",
+        "fuzz",
+        "fuzzers",
+        "stress-test",
+        "stress-tests",
+        "stress_test",
+        "stress_tests",
+        "fixtures",
+        "testdata",
+        "test-data",
+        "cmake",
+        "docs_src",
+        "doctests",
+    }
+    top_level_tooling = parts[0] in {"tools", "scripts", "ci"} and len(parts) > 1
+    if (
+        any(part in strict_skip for part in parts)
+        or any(part in any_depth_skip for part in parts[:-1])
+        or top_level_tooling
+    ):
         return True
     for part in parts[:-1]:
         if part in {"test", "tests", "testing"}:
@@ -99,7 +123,18 @@ def _is_test_or_example(path_str: str) -> bool:
     ):
         return True
 
-    example_dirs = {"example", "examples", "demo", "demos", "doc", "docs", "tutorial", "tutorials"}
+    example_dirs = {
+        "example",
+        "examples",
+        "sample",
+        "samples",
+        "demo",
+        "demos",
+        "doc",
+        "docs",
+        "tutorial",
+        "tutorials",
+    }
     # Only treat example/demo/documentation folders at the repository root as non-application
     # code. Package directories legitimately use names like ``demo`` or ``examples`` (for
     # example ``src/demo/__init__.py`` or ``com/example/demo/Application.java``).
@@ -265,7 +300,7 @@ def _has_main_guard(content: str, path_str: str) -> bool:
 def _inspect_python_file(path_str: str, filepath: Path) -> list[EntryPoint]:
     eps: list[EntryPoint] = []
 
-    if _is_test_or_example(path_str):
+    if _is_test_or_example(path_str) or filepath.name == "setup.py":
         return eps
 
     name = filepath.name
@@ -376,7 +411,7 @@ def _inspect_csharp_file(path_str: str, filepath: Path) -> list[EntryPoint]:
 
 
 def _inspect_rust_file(path_str: str, filepath: Path) -> list[EntryPoint]:
-    if _is_test_or_example(path_str):
+    if _is_test_or_example(path_str) or filepath.name == "build.rs":
         return []
     try:
         content = filepath.read_text(encoding="utf-8", errors="ignore")
@@ -534,6 +569,59 @@ def _detect_pyproject_entrypoints(
                 reason="pyproject.toml defines console scripts",
             )
         )
+
+
+def _detect_cargo_bin_entrypoints(
+    inventory: RepositoryInventory, root_path: Path, entrypoints: list[EntryPoint]
+) -> None:
+    cargo_path = root_path / "Cargo.toml"
+    if not cargo_path.is_file():
+        return
+    data = load_toml(cargo_path)
+    if not data:
+        return
+    bins = data.get("bin")
+    if not isinstance(bins, list):
+        return
+    bin_entries = [entry for entry in bins if isinstance(entry, dict)]
+    inventory_paths = {info.path for info in inventory.files}
+    for bin_entry in bin_entries:
+        raw_name = bin_entry.get("name")
+        name = raw_name.strip() if isinstance(raw_name, str) else ""
+        raw_path = bin_entry.get("path")
+        explicit_path = ""
+        if isinstance(raw_path, str) and raw_path.strip():
+            explicit_path = ensure_posix(raw_path.strip())
+            while explicit_path.startswith("./"):
+                explicit_path = explicit_path[2:]
+        if explicit_path:
+            label = name or explicit_path
+            entrypoints.append(
+                EntryPoint(
+                    path=explicit_path,
+                    type="rust_main",
+                    confidence="HIGH",
+                    reason=f"Cargo.toml [[bin]] target '{label}'",
+                    existence="OBSERVED" if explicit_path in inventory_paths else "REFERENCED",
+                )
+            )
+            continue
+        if not name:
+            continue
+        candidates = [f"src/bin/{name}/main.rs", f"src/bin/{name}.rs"]
+        if len(bin_entries) == 1:
+            candidates.append("src/main.rs")
+        for candidate in candidates:
+            if candidate in inventory_paths:
+                entrypoints.append(
+                    EntryPoint(
+                        path=candidate,
+                        type="rust_main",
+                        confidence="HIGH",
+                        reason=f"Cargo.toml [[bin]] target '{name}'",
+                    )
+                )
+                break
 
 
 _SRC_LAYOUT_DEPTH = 2
@@ -788,6 +876,9 @@ def detect_entrypoints(
     if "pyproject.toml" in facts.manifests:
         _detect_pyproject_entrypoints(inventory, root_path, entrypoints)
 
+    if "Cargo.toml" in facts.manifests:
+        _detect_cargo_bin_entrypoints(inventory, root_path, entrypoints)
+
     # --- 2. File-based entry points ---
     for file_info in inventory.files:
         path_str = file_info.path
@@ -858,12 +949,13 @@ def detect_entrypoints(
     return sorted(final_eps.values(), key=_entry_sort_key)
 
 
-def _entry_sort_key(ep: EntryPoint) -> tuple[int, int, str, str]:
-    """Order entry points by confidence, then by how authoritative the source is."""
+def _entry_sort_key(ep: EntryPoint) -> tuple[int, int, int, int, int, str, str]:
+    """Order entry points by source authority, confidence, and path significance."""
     manifest_declared = ep.reason.startswith(
         (
             "Resolved pyproject.toml script pointer",
             "package.json specifies",
+            "Cargo.toml [[bin]] target",
         )
     )
     if manifest_declared:
@@ -883,9 +975,16 @@ def _entry_sort_key(ep: EntryPoint) -> tuple[int, int, str, str]:
         priority = 4
     else:
         priority = 3
+    is_docker = 1 if ep.type == "docker_entrypoint" else 0
+    depth = ep.path.count("/")
+    stem = Path(ep.path).stem.lower()
+    stem_rank = 0 if stem in {"main", "server", "app", "cli", "index"} else 1
     return (
+        is_docker,
         -CONFIDENCE_ORDER.get(ep.confidence, 0),
         priority,
+        depth,
+        stem_rank,
         ep.path,
         ep.type,
     )

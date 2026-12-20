@@ -139,7 +139,7 @@ Output as JSON (useful for scripting and integration):
 repopilot /path/to/repository --json
 ```
 
-The JSON payload contains `inventory`, `facts`, `metadata`, `entrypoints`, `run_instructions`, and `architecture`. With `--explain --json`, an additional `explanation` object is included; if the LLM call fails, it contains an `error` message instead of aborting the analysis.
+The JSON payload contains `inventory`, `facts`, `metadata`, `workspaces`, `entrypoints`, `run_instructions`, and `architecture`. With `--explain --json`, an additional `explanation` object is included; if the LLM call fails, it contains an `error` message instead of aborting the analysis.
 
 Generate a shareable Markdown report:
 
@@ -148,7 +148,7 @@ repopilot /path/to/repository --format markdown
 repopilot /path/to/repository --format markdown --output report.md
 ```
 
-`--format markdown` renders project metadata, health signals, instructions, entry points, architecture, key components, dependencies, and evidence as Markdown. Combine it with `--explain` to append the LLM-powered explanation section; explanation failures are reported in the document without aborting the deterministic report. `--json` is an alias for `--format json`.
+`--format markdown` renders project metadata, health signals, instructions, workspaces, entry points, architecture, key components, dependencies, and evidence as Markdown. Combine it with `--explain` to append the LLM-powered explanation section; explanation failures are reported in the document without aborting the deterministic report. `--json` is an alias for `--format json`.
 
 Write output to a file:
 
@@ -208,17 +208,18 @@ RepoPilot operates in a strict, sequential pipeline:
 - **Scanner**: Safely traverses the repository, respects `.gitignore`, and ignores common noise (for example `.git`, `node_modules`, `.venv`, build caches) to build a clean file inventory with line counts.
 - **Facts**: Extracts ground truth such as primary languages, package managers, manifests, frameworks, and declared dependencies.
 - **Project Metadata**: Extracts project name, version, description, license, homepage/repository URLs, license and CI files, test/Docker health signals, and lines of code by language from root manifests (`pyproject.toml`, `setup.cfg`, `package.json`, `Cargo.toml`, `go.mod`, `pom.xml`, `CMakeLists.txt`) with conservative README fallbacks.
-- **Entry Points**: Locates application starting points (for example `main.go`, `src/index.js`, `__main__.py`, `package.json` `main`/`module`/`exports`/`bin`, resolved `pyproject.toml` console scripts, and Dockerfile entrypoints) as well as library/package roots (`__init__.py` packages, Rust `src/lib.rs` and workspace member crates, module-named Go roots, and C/C++ public headers). Native entry detection ignores commented-out or string-literal code.
-- **Run Instructions**: Derives likely install, build, run, and test commands from README/Markdown/reStructuredText sections, `package.json` scripts, Python/Node/Go/Rust/Maven/CMake manifests, Makefiles, and Dockerfiles, including ecosystem test commands (`go test ./...`, `cargo test`, `mvn test`).
-- **Architecture**: Classifies the repository into broad patterns (`BACKEND_API`, `FRONTEND`, `CLI_SCRIPT`, `LIBRARY`, `MONOREPO`, `AMBIGUOUS`) and identifies recognizable components and import relationships.
+- **Workspaces**: Discovers monorepo declarations and their member packages with names, versions, descriptions, and manifests from npm/yarn/bun `package.json` workspaces, `pnpm-workspace.yaml`, `lerna.json`, Cargo workspaces (`[workspace]` members/excludes and inherited `[workspace.package]` fields), `go.work`, Maven `<modules>`, and Python `[tool.uv.workspace]`. Globs and `!` exclusions are resolved against the scanned inventory.
+- **Entry Points**: Locates application starting points (for example `main.go`, `src/index.js`, `__main__.py`, `package.json` `main`/`module`/`exports`/`bin`, resolved `pyproject.toml` console scripts, Cargo `[[bin]]` targets, and Dockerfile entrypoints) as well as library/package roots (`__init__.py` packages, Rust `src/lib.rs` and workspace member crates, module-named Go roots, and C/C++ public headers). Native entry detection ignores commented-out or string-literal code, Rust `build.rs` scripts, and auxiliary directories such as examples, benchmarks, fixtures, fuzzers, and CMake helpers; root entry points are ranked ahead of nested helpers.
+- **Run Instructions**: Derives likely install, build, run, and test commands from README/Markdown/reStructuredText sections, `package.json` scripts, Python/Node/Go/Rust/Maven/CMake manifests, Makefiles, and Dockerfiles, including ecosystem test commands (`go test ./...`, `cargo test`, `mvn test`). README extraction only trusts shell-like or unlabeled code blocks, so C++, JSON, and other non-shell examples are not mistaken for commands; standalone `export VAR=...` setup lines are skipped.
+- **Architecture**: Classifies the repository into broad patterns (`BACKEND_API`, `FRONTEND`, `CLI_SCRIPT`, `LIBRARY`, `MONOREPO`, `AMBIGUOUS`) and identifies recognizable components and import relationships. Multi-package workspace declarations also classify the repository as `MONOREPO`.
 
 ### Supported Ecosystems
 
-- **Python**: `requirements.txt`, `pyproject.toml` (PEP 621, optional dependencies, dependency groups, Poetry), `setup.py`, `setup.cfg`, `Pipfile`, `poetry.lock`, `uv.lock`
-- **JavaScript/TypeScript**: `package.json`, npm/yarn/pnpm/bun lockfiles, `main`/`module`/`exports`/`bin` entries, conventional entries, built-artifact-to-source resolution
-- **Go**: `go.mod`, root and nested `package main` commands, module-named library roots, `go test ./...`
-- **Rust**: `Cargo.toml`, `src/main.rs`, named binaries in `src/bin/`, library crates (`src/lib.rs`, custom `[lib]` paths, workspace members), `cargo test`
-- **Java**: Maven `pom.xml`, `mvnw` wrapper detection, Maven test commands, Spring Boot framework/backend classification
+- **Python**: `requirements.txt`, `pyproject.toml` (PEP 621, optional dependencies, dependency groups, Poetry, `[tool.uv.workspace]`), `setup.py`, `setup.cfg`, `Pipfile`, `poetry.lock`, `uv.lock`
+- **JavaScript/TypeScript**: `package.json`, npm/yarn/pnpm/bun lockfiles, `workspaces` declarations, `pnpm-workspace.yaml`, `lerna.json`, `main`/`module`/`exports`/`bin` entries, conventional entries, built-artifact-to-source resolution
+- **Go**: `go.mod`, `go.work` workspace modules, root and nested `package main` commands, module-named library roots, `go test ./...`
+- **Rust**: `Cargo.toml`, Cargo workspaces (`members`/`exclude`), `src/main.rs`, named binaries in `src/bin/` and `[[bin]]` targets, library crates (`src/lib.rs`, custom `[lib]` paths, workspace members), `cargo test`
+- **Java**: Maven `pom.xml` (including multi-module `<modules>`), `mvnw` wrapper detection, Maven test commands, Spring Boot framework/backend classification
 - **C/C++**: CMake projects, public headers, CMake build commands
 - **Other source languages**: C#, Ruby, PHP, Kotlin, Swift
 - **Build/runtime tooling**: Dockerfiles, docker-compose, Makefiles
@@ -291,6 +292,7 @@ repopilot/              # Core package
   scanner.py            # Repository file inventory scanner
   facts.py              # Language/manifest/dependency extraction
   metadata.py           # Project metadata, health signals, and LOC statistics
+  workspaces.py         # Monorepo workspace and package discovery
   entrypoints.py        # Application and library entry-point detection
   run_instructions.py   # Install/build/run/test command inference
   architecture.py       # Architecture pattern, component & relation detection

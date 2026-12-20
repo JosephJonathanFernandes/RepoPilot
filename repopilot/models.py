@@ -123,6 +123,24 @@ class ProjectMetadata:
 
 
 @dataclass
+class WorkspacePackage:
+    path: str
+    name: str
+    ecosystem: str
+    manifest: str
+    version: str = ""
+    description: str = ""
+
+
+@dataclass
+class Workspace:
+    declaration: str
+    ecosystem: str
+    patterns: list[str] = field(default_factory=list)
+    packages: list[WorkspacePackage] = field(default_factory=list)
+
+
+@dataclass
 class RepositoryEvidence:
     repository_name: str
     inventory: RepositoryInventory
@@ -131,6 +149,7 @@ class RepositoryEvidence:
     run_instructions: RunInstructions
     architecture: Architecture
     metadata: ProjectMetadata | None = None
+    workspaces: list[Workspace] = field(default_factory=list)
 
 
 @dataclass

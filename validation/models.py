@@ -30,6 +30,7 @@ class ValidationReport:
     scanner_results: dict[str, Any] = field(default_factory=dict)
     facts_results: dict[str, Any] = field(default_factory=dict)
     entrypoints_results: dict[str, Any] = field(default_factory=dict)
+    workspaces_results: dict[str, Any] = field(default_factory=dict)
     run_instructions_results: dict[str, Any] = field(default_factory=dict)
     architecture_results: dict[str, Any] = field(default_factory=dict)
     false_positives: list[str] = field(default_factory=list)

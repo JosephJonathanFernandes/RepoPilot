@@ -160,6 +160,34 @@ Entry Points
 **rust_library**:
 - Entry Points Recall: 1/1
 
+Workspaces
+----------
+**cpp_library**:
+
+**fastapi_app**:
+
+**go_app**:
+
+**go_library**:
+
+**large_repo**:
+
+**monorepo**:
+- Workspaces Recall: 3/3
+- Packages: ['apps/api', 'apps/web', 'packages/ui']
+
+**node_app**:
+
+**python_cli**:
+
+**python_library**:
+
+**react_app**:
+
+**rust_cli**:
+
+**rust_library**:
+
 Run Instructions
 ----------------
 **cpp_library**:

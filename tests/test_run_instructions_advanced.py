@@ -189,6 +189,68 @@ mytool = "demo.cli:main"
         self.assertIn("npm run build", all_commands)
         self.assertFalse(any("lint" in command or "format" in command for command in all_commands))
 
+    def test_readme_ignores_non_shell_fenced_blocks(self) -> None:
+        (self.root / "README.md").write_text(
+            "# Demo\n"
+            "\n## Usage\n"
+            "\n```cpp\n"
+            "using json = nlohmann::json;\n"
+            "int main() { return 0; }\n"
+            "```\n"
+            "\n```json\n"
+            '{"run": "python app.py"}\n'
+            "```\n"
+            "\n```bash\n"
+            "export BUILD_TLS=yes\n"
+            "python app.py\n"
+            "```\n"
+            "\n## Installation\n"
+            "\n```\n"
+            "pip install .\n"
+            "```\n",
+            encoding="utf-8",
+        )
+
+        ins = self._instructions()
+
+        self.assertEqual(self._commands(ins.run), ["python app.py"])
+        self.assertEqual(self._commands(ins.install), ["pip install ."])
+        all_commands = self._commands(ins.install + ins.build + ins.run + ins.test)
+        self.assertFalse(any("using json" in command for command in all_commands))
+        self.assertFalse(any("BUILD_TLS" in command for command in all_commands))
+
+    def test_readme_rst_ignores_non_shell_code_block(self) -> None:
+        (self.root / "README.rst").write_text(
+            "Usage\n"
+            "=====\n"
+            "\n"
+            ".. code-block:: python\n"
+            "\n"
+            "    print('hello')\n"
+            "\n"
+            ".. code-block:: bash\n"
+            "\n"
+            "    python -m demo\n",
+            encoding="utf-8",
+        )
+
+        ins = self._instructions()
+
+        self.assertEqual(self._commands(ins.run), ["python -m demo"])
+
+    def test_nested_crate_src_main_uses_crate_binary_name(self) -> None:
+        (self.root / "Cargo.toml").write_text(
+            '[workspace]\nmembers = ["crates/*"]\n', encoding="utf-8"
+        )
+        crate = self.root / "crates" / "mdman" / "src"
+        crate.mkdir(parents=True)
+        (crate / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+
+        ins = self._instructions()
+
+        self.assertIn("cargo run --bin mdman", self._commands(ins.run))
+        self.assertNotIn("cargo run --bin src", self._commands(ins.run))
+
 
 if __name__ == "__main__":
     unittest.main()

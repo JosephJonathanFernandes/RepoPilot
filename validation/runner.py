@@ -12,6 +12,7 @@ from repopilot.entrypoints import detect_entrypoints
 from repopilot.facts import extract_facts
 from repopilot.run_instructions import detect_run_instructions
 from repopilot.scanner import scan_repository
+from repopilot.workspaces import detect_workspaces
 from validation.models import ValidationReport
 from validation.report import generate_report
 
@@ -21,12 +22,16 @@ LARGE_REPO_PY_FILE_LIMIT = 200
 def _analyze(repo_path: Path) -> dict[str, Any]:
     inventory = scan_repository(str(repo_path))
     facts = extract_facts(inventory)
+    workspaces = detect_workspaces(inventory)
     entrypoints = detect_entrypoints(inventory, facts)
     run_instructions = detect_run_instructions(inventory, facts, entrypoints)
-    architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
+    architecture = detect_architecture(
+        inventory, facts, entrypoints, run_instructions, workspaces=workspaces
+    )
     return {
         "inventory": inventory,
         "facts": facts,
+        "workspaces": workspaces,
         "entrypoints": entrypoints,
         "run_instructions": run_instructions,
         "architecture": architecture,
@@ -88,6 +93,7 @@ def run_validation() -> ValidationReport:
 
         inventory = result1["inventory"]
         facts = result1["facts"]
+        workspaces = result1["workspaces"]
         entrypoints = result1["entrypoints"]
         run_instructions = result1["run_instructions"]
         architecture = result1["architecture"]
@@ -169,6 +175,22 @@ def run_validation() -> ValidationReport:
                     report.confidence_audit.high_incorrect += 1
                 else:
                     report.confidence_audit.medium_incorrect += 1
+
+        # Workspace evaluation.
+        report.workspaces_results[repo_name] = {}
+        if "workspaces" in expected:
+            required_workspaces = expected["workspaces"].get("required", [])
+            actual_workspaces = {
+                package.path for workspace in workspaces for package in workspace.packages
+            }
+            report.workspaces_results[repo_name]["Workspaces Recall"] = _check_required(
+                repo_name,
+                "workspaces",
+                required_workspaces,
+                actual_workspaces,
+                report,
+            )
+            report.workspaces_results[repo_name]["Packages"] = sorted(actual_workspaces)
 
         # Run instructions evaluation.
         report.run_instructions_results[repo_name] = {}

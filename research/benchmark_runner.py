@@ -19,6 +19,7 @@ from repopilot.facts import extract_facts
 from repopilot.llm import GeminiProvider
 from repopilot.run_instructions import detect_run_instructions
 from repopilot.scanner import scan_repository
+from repopilot.workspaces import detect_workspaces
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SKIPPED_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
@@ -126,10 +127,20 @@ def run_repopilot_d(repo_path: str | Path) -> tuple[dict[str, Any], float]:
     start_time = time.time()
     inventory = scan_repository(str(repo_path))
     facts = extract_facts(inventory)
+    workspaces = detect_workspaces(inventory)
     entrypoints = detect_entrypoints(inventory, facts)
     run_instructions = detect_run_instructions(inventory, facts, entrypoints)
-    architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
-    pack = create_evidence_pack(inventory, facts, entrypoints, run_instructions, architecture)
+    architecture = detect_architecture(
+        inventory, facts, entrypoints, run_instructions, workspaces=workspaces
+    )
+    pack = create_evidence_pack(
+        inventory,
+        facts,
+        entrypoints,
+        run_instructions,
+        architecture,
+        workspaces=workspaces,
+    )
     latency = time.time() - start_time
     return dataclasses.asdict(pack), latency
 

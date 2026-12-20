@@ -47,6 +47,7 @@ def generate_report(report: ValidationReport, output_dir: Path) -> None:
     _append_section(md, "Scanner", report.scanner_results)
     _append_section(md, "Facts", report.facts_results)
     _append_section(md, "Entry Points", report.entrypoints_results)
+    _append_section(md, "Workspaces", report.workspaces_results)
     _append_section(md, "Run Instructions", report.run_instructions_results)
     _append_section(md, "Architecture", report.architecture_results)
 

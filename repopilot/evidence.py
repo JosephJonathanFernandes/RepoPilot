@@ -15,6 +15,7 @@ from repopilot.models import (
     RepositoryFacts,
     RepositoryInventory,
     RunInstructions,
+    Workspace,
 )
 
 MAX_EVIDENCE_DEPENDENCIES = 50
@@ -29,6 +30,7 @@ def create_evidence_pack(
     architecture: Architecture,
     *,
     metadata: ProjectMetadata | None = None,
+    workspaces: list[Workspace] | None = None,
 ) -> RepositoryEvidence:
     repo_name = Path(inventory.root).name
     if metadata is None:
@@ -41,6 +43,7 @@ def create_evidence_pack(
         run_instructions=run_instructions,
         architecture=architecture,
         metadata=metadata,
+        workspaces=list(workspaces or []),
     )
 
 
@@ -95,6 +98,22 @@ def format_evidence_markdown(pack: dict[str, Any]) -> str:
         md.append(f"\n*Dependencies:* {', '.join(deps) or 'None'}")
 
     # 2. Entry Points
+    workspaces = pack.get("workspaces") or []
+    if workspaces:
+        md.append("\n## Workspaces Detected by Deterministic Layer")
+        for workspace in workspaces:
+            md.append(f"- **{workspace.get('declaration')}** ({workspace.get('ecosystem')})")
+            packages = workspace.get("packages") or []
+            if not packages:
+                md.append("  - No packages matched declared patterns")
+            for package in packages:
+                version = package.get("version")
+                suffix = f" {version}" if version else ""
+                md.append(
+                    f"  - `{package.get('path')}` — {package.get('name')}{suffix} "
+                    f"({package.get('manifest')})"
+                )
+
     md.append("\n## Entry Points Detected by Deterministic Layer")
     eps = pack.get("entrypoints", [])
     if not eps:

@@ -29,11 +29,13 @@ from repopilot.models import (
     RepositoryInventory,
     RunInstruction,
     RunInstructions,
+    Workspace,
 )
 from repopilot.report import format_explanation_markdown, format_markdown_report
 from repopilot.run_instructions import detect_run_instructions
 from repopilot.scanner import scan_repository
 from repopilot.utils import CONFIDENCE_ORDER, setup_logging
+from repopilot.workspaces import detect_workspaces
 
 logger = logging.getLogger("repopilot")
 
@@ -90,13 +92,21 @@ def _build_explanation(
     entrypoints: list[EntryPoint],
     run_instructions: RunInstructions,
     architecture: Architecture,
+    *,
+    workspaces: list[Workspace] | None = None,
 ) -> ExplanationResponse:
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured.")
     metadata = extract_project_metadata(inventory)
     evidence_pack = create_evidence_pack(
-        inventory, facts, entrypoints, run_instructions, architecture, metadata=metadata
+        inventory,
+        facts,
+        entrypoints,
+        run_instructions,
+        architecture,
+        metadata=metadata,
+        workspaces=workspaces,
     )
     provider = GeminiProvider(api_key=api_key)
     return generate_explanation(evidence_pack, provider)
@@ -129,15 +139,19 @@ def analyze(
 
     facts = extract_facts(inventory)
     metadata = extract_project_metadata(inventory)
+    workspaces = detect_workspaces(inventory)
     entrypoints = detect_entrypoints(inventory, facts, metadata=metadata)
     run_instructions = detect_run_instructions(inventory, facts, entrypoints)
-    architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
+    architecture = detect_architecture(
+        inventory, facts, entrypoints, run_instructions, workspaces=workspaces
+    )
 
     if fmt == "json":
         payload: dict[str, Any] = {
             "inventory": dataclasses.asdict(inventory),
             "facts": dataclasses.asdict(facts),
             "metadata": dataclasses.asdict(metadata),
+            "workspaces": [dataclasses.asdict(workspace) for workspace in workspaces],
             "entrypoints": [dataclasses.asdict(e) for e in entrypoints],
             "run_instructions": dataclasses.asdict(run_instructions),
             "architecture": dataclasses.asdict(architecture),
@@ -145,7 +159,12 @@ def analyze(
         if explain:
             try:
                 explanation = _build_explanation(
-                    inventory, facts, entrypoints, run_instructions, architecture
+                    inventory,
+                    facts,
+                    entrypoints,
+                    run_instructions,
+                    architecture,
+                    workspaces=workspaces,
                 )
                 payload["explanation"] = dataclasses.asdict(explanation)
             except Exception as exc:  # noqa: BLE001
@@ -160,11 +179,17 @@ def analyze(
             run_instructions,
             architecture,
             metadata=metadata,
+            workspaces=workspaces,
         )
         if explain:
             try:
                 explanation = _build_explanation(
-                    inventory, facts, entrypoints, run_instructions, architecture
+                    inventory,
+                    facts,
+                    entrypoints,
+                    run_instructions,
+                    architecture,
+                    workspaces=workspaces,
                 )
             except Exception as exc:  # noqa: BLE001
                 error = "\n".join(f"> {line}" if line else ">" for line in str(exc).split("\n"))
@@ -181,6 +206,7 @@ def analyze(
         architecture,
         explain=explain,
         metadata=metadata,
+        workspaces=workspaces,
     )
 
 
@@ -233,6 +259,7 @@ def _format_human(
     *,
     explain: bool = False,
     metadata: ProjectMetadata | None = None,
+    workspaces: list[Workspace] | None = None,
 ) -> str:
     lines: list[str] = []
 
@@ -318,6 +345,18 @@ def _format_human(
             lines.append(f"         {ep.reason}")
             lines.append("")
 
+    # --- Workspaces ---
+    if workspaces:
+        lines.append("WORKSPACES")
+        for workspace in workspaces:
+            lines.append(f"  {workspace.declaration} ({workspace.ecosystem})")
+            if not workspace.packages:
+                lines.append("    No packages matched declared patterns.")
+            for package in workspace.packages:
+                version = f" {package.version}" if package.version else ""
+                lines.append(f"    {package.path} ({package.name}{version})")
+        lines.append("")
+
     # --- Architecture ---
     lines.append("ARCHITECTURE")
     if patterns:
@@ -397,7 +436,12 @@ def _format_human(
         lines.append("")
         try:
             explanation = _build_explanation(
-                inventory, facts, entrypoints, run_instructions, architecture
+                inventory,
+                facts,
+                entrypoints,
+                run_instructions,
+                architecture,
+                workspaces=workspaces,
             )
         except Exception as exc:  # noqa: BLE001
             lines.append("  LLM explanation unavailable:")
