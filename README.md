@@ -112,7 +112,7 @@ RepoPilot automatically loads `.env` via `python-dotenv`, so no extra configurat
 ## Usage
 
 ```text
-repopilot [PATH] [--explain] [--json] [--output FILE] [--quiet] [--verbose] [--version]
+repopilot [PATH] [--explain] [--json | --format {human,json,markdown}] [--output FILE] [--quiet] [--verbose] [--version]
 ```
 
 Analyze a repository deterministically:
@@ -139,7 +139,16 @@ Output as JSON (useful for scripting and integration):
 repopilot /path/to/repository --json
 ```
 
-The JSON payload contains `inventory`, `facts`, `entrypoints`, `run_instructions`, and `architecture`. With `--explain --json`, an additional `explanation` object is included; if the LLM call fails, it contains an `error` message instead of aborting the analysis.
+The JSON payload contains `inventory`, `facts`, `metadata`, `entrypoints`, `run_instructions`, and `architecture`. With `--explain --json`, an additional `explanation` object is included; if the LLM call fails, it contains an `error` message instead of aborting the analysis.
+
+Generate a shareable Markdown report:
+
+```bash
+repopilot /path/to/repository --format markdown
+repopilot /path/to/repository --format markdown --output report.md
+```
+
+`--format markdown` renders project metadata, health signals, instructions, entry points, architecture, key components, dependencies, and evidence as Markdown. Combine it with `--explain` to append the LLM-powered explanation section; explanation failures are reported in the document without aborting the deterministic report. `--json` is an alias for `--format json`.
 
 Write output to a file:
 
@@ -198,18 +207,20 @@ RepoPilot operates in a strict, sequential pipeline:
 
 - **Scanner**: Safely traverses the repository, respects `.gitignore`, and ignores common noise (for example `.git`, `node_modules`, `.venv`, build caches) to build a clean file inventory with line counts.
 - **Facts**: Extracts ground truth such as primary languages, package managers, manifests, frameworks, and declared dependencies.
-- **Entry Points**: Locates application starting points (for example `main.go`, `src/index.js`, `__main__.py`, `package.json` `main`/`bin`, resolved `pyproject.toml` console scripts, and Dockerfile entrypoints).
-- **Run Instructions**: Derives likely install, build, run, and test commands from README/Markdown/reStructuredText sections, `package.json` scripts, Python/Node/Go/Rust/Maven manifests, Makefiles, and Dockerfiles.
+- **Project Metadata**: Extracts project name, version, description, license, homepage/repository URLs, license and CI files, test/Docker health signals, and lines of code by language from root manifests (`pyproject.toml`, `setup.cfg`, `package.json`, `Cargo.toml`, `go.mod`, `pom.xml`, `CMakeLists.txt`) with conservative README fallbacks.
+- **Entry Points**: Locates application starting points (for example `main.go`, `src/index.js`, `__main__.py`, `package.json` `main`/`module`/`exports`/`bin`, resolved `pyproject.toml` console scripts, and Dockerfile entrypoints) as well as library/package roots (`__init__.py` packages, Rust `src/lib.rs` and workspace member crates, module-named Go roots, and C/C++ public headers). Native entry detection ignores commented-out or string-literal code.
+- **Run Instructions**: Derives likely install, build, run, and test commands from README/Markdown/reStructuredText sections, `package.json` scripts, Python/Node/Go/Rust/Maven/CMake manifests, Makefiles, and Dockerfiles, including ecosystem test commands (`go test ./...`, `cargo test`, `mvn test`).
 - **Architecture**: Classifies the repository into broad patterns (`BACKEND_API`, `FRONTEND`, `CLI_SCRIPT`, `LIBRARY`, `MONOREPO`, `AMBIGUOUS`) and identifies recognizable components and import relationships.
 
 ### Supported Ecosystems
 
 - **Python**: `requirements.txt`, `pyproject.toml` (PEP 621, optional dependencies, dependency groups, Poetry), `setup.py`, `setup.cfg`, `Pipfile`, `poetry.lock`, `uv.lock`
-- **JavaScript/TypeScript**: `package.json`, npm/yarn/pnpm/bun lockfiles, conventional entries, built-artifact-to-source resolution
-- **Go**: `go.mod`, root and nested `package main` commands
-- **Rust**: `Cargo.toml`, `src/main.rs`, and named binaries in `src/bin/`
-- **Java**: Maven `pom.xml`, `mvnw` wrapper detection, Spring Boot framework/backend classification
-- **Other source languages**: C/C++, C#, Ruby, PHP, Kotlin, Swift
+- **JavaScript/TypeScript**: `package.json`, npm/yarn/pnpm/bun lockfiles, `main`/`module`/`exports`/`bin` entries, conventional entries, built-artifact-to-source resolution
+- **Go**: `go.mod`, root and nested `package main` commands, module-named library roots, `go test ./...`
+- **Rust**: `Cargo.toml`, `src/main.rs`, named binaries in `src/bin/`, library crates (`src/lib.rs`, custom `[lib]` paths, workspace members), `cargo test`
+- **Java**: Maven `pom.xml`, `mvnw` wrapper detection, Maven test commands, Spring Boot framework/backend classification
+- **C/C++**: CMake projects, public headers, CMake build commands
+- **Other source languages**: C#, Ruby, PHP, Kotlin, Swift
 - **Build/runtime tooling**: Dockerfiles, docker-compose, Makefiles
 
 ### Confidence & Evidence
@@ -279,10 +290,12 @@ repopilot/              # Core package
   cli.py                # Command-line interface (single entry point)
   scanner.py            # Repository file inventory scanner
   facts.py              # Language/manifest/dependency extraction
-  entrypoints.py        # Application entry-point detection
+  metadata.py           # Project metadata, health signals, and LOC statistics
+  entrypoints.py        # Application and library entry-point detection
   run_instructions.py   # Install/build/run/test command inference
   architecture.py       # Architecture pattern, component & relation detection
   evidence.py           # Evidence pack assembly and Markdown formatting
+  report.py             # Shareable Markdown report rendering
   llm.py                # Optional Gemini-based explanations
   models.py             # Shared data models
   utils.py              # Shared utilities (logging, confidence sorting, TOML loading)

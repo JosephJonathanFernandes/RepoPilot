@@ -1,0 +1,28 @@
+{
+  "languages": {
+    "required": [
+      "C++",
+      "C/C++"
+    ]
+  },
+  "manifests": {
+    "required": [
+      "CMakeLists.txt"
+    ]
+  },
+  "entry_points": {
+    "required": [
+      "include/sample_widget.h"
+    ]
+  },
+  "architecture_patterns": {
+    "required": [
+      "LIBRARY"
+    ]
+  },
+  "run_instructions": {
+    "required": [
+      "cmake --build build"
+    ]
+  }
+}

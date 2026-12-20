@@ -380,9 +380,21 @@ def detect_run_instructions(
                 pass
             break
 
+    # --- 5b. CMake ---
+    if "CMakeLists.txt" in root_files:
+        add(
+            build,
+            "cmake -S . -B build",
+            "Configure CMake build",
+            "MEDIUM",
+            "CMakeLists.txt",
+        )
+        add(build, "cmake --build build", "Build CMake project", "MEDIUM", "CMakeLists.txt")
+
     # --- 6. Go & Rust ---
     if "go.mod" in root_files:
         add(install, "go mod download", "Download Go modules", "HIGH", "go.mod")
+        add(test, "go test ./...", "Run Go tests", "HIGH", "go.mod")
         go_eps = [ep for ep in entrypoints if ep.type == "go_main"]
         for ep in go_eps:
             parts = ep.path.split("/")
@@ -409,6 +421,7 @@ def detect_run_instructions(
 
     if "Cargo.toml" in root_files:
         add(build, "cargo build", "Build Rust project", "HIGH", "Cargo.toml")
+        add(test, "cargo test", "Run Rust tests", "HIGH", "Cargo.toml")
         rust_eps = [ep for ep in entrypoints if ep.type == "rust_main"]
         for ep in rust_eps:
             if ep.path == "src/main.rs":
@@ -453,6 +466,7 @@ def detect_run_instructions(
         maven = "./mvnw" if (root / "mvnw").exists() else "mvn"
         add(build, f"{maven} compile", "Build Java project (Maven)", "MEDIUM", "pom.xml")
         add(run, f"{maven} spring-boot:run", "Run Spring Boot application", "MEDIUM", "pom.xml")
+        add(test, f"{maven} test", "Run Java tests (Maven)", "MEDIUM", "pom.xml")
 
     # --- 8. Test command fallback for Python ---
     dependency_names = {d.name for d in facts.dependencies}

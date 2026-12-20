@@ -34,6 +34,30 @@ MANIFEST_FILENAMES = {
     "CMakeLists.txt",
 }
 
+LANGUAGE_BY_EXTENSION = {
+    ".py": "Python",
+    ".js": "JavaScript",
+    ".jsx": "JavaScript",
+    ".mjs": "JavaScript",
+    ".cjs": "JavaScript",
+    ".ts": "TypeScript",
+    ".tsx": "TypeScript",
+    ".java": "Java",
+    ".c": "C",
+    ".cpp": "C++",
+    ".cc": "C++",
+    ".cxx": "C++",
+    ".h": "C/C++",
+    ".hpp": "C/C++",
+    ".cs": "C#",
+    ".go": "Go",
+    ".rs": "Rust",
+    ".rb": "Ruby",
+    ".php": "PHP",
+    ".kt": "Kotlin",
+    ".swift": "Swift",
+}
+
 FRAMEWORK_MAPPING = {
     "fastapi": "FastAPI",
     "django": "Django",
@@ -329,33 +353,9 @@ def extract_facts(inventory: RepositoryInventory) -> RepositoryFacts:
     dependencies: list[Dependency] = []
 
     # --- 1. Languages ---
-    lang_map = {
-        ".py": "Python",
-        ".js": "JavaScript",
-        ".jsx": "JavaScript",
-        ".mjs": "JavaScript",
-        ".cjs": "JavaScript",
-        ".ts": "TypeScript",
-        ".tsx": "TypeScript",
-        ".java": "Java",
-        ".c": "C",
-        ".cpp": "C++",
-        ".cc": "C++",
-        ".cxx": "C++",
-        ".h": "C/C++",
-        ".hpp": "C/C++",
-        ".cs": "C#",
-        ".go": "Go",
-        ".rs": "Rust",
-        ".rb": "Ruby",
-        ".php": "PHP",
-        ".kt": "Kotlin",
-        ".swift": "Swift",
-    }
-
     for ext, count in inventory.file_statistics.items():
-        if ext in lang_map:
-            lang = lang_map[ext]
+        if ext in LANGUAGE_BY_EXTENSION:
+            lang = LANGUAGE_BY_EXTENSION[ext]
             languages[lang] = languages.get(lang, 0) + count
 
     # --- 2. Manifests & package managers ---

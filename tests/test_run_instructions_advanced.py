@@ -113,6 +113,7 @@ mytool = "demo.cli:main"
 
         ins = self._instructions()
         self.assertIn("cargo build", self._commands(ins.build))
+        self.assertIn("cargo test", self._commands(ins.test))
         self.assertIn("cargo run", self._commands(ins.run))
         self.assertEqual(ins.run[0].confidence, "MEDIUM")
 
@@ -144,6 +145,7 @@ mytool = "demo.cli:main"
         ins = self._instructions()
         commands = self._commands(ins.run)
         self.assertIn("go mod download", self._commands(ins.install))
+        self.assertIn("go test ./...", self._commands(ins.test))
         self.assertIn("go run ./app", commands)
         self.assertIn("go run ./cmd/tools/cli", commands)
 
@@ -151,11 +153,13 @@ mytool = "demo.cli:main"
         (self.root / "pom.xml").write_text("<project></project>", encoding="utf-8")
         ins = self._instructions()
         self.assertIn("mvn compile", self._commands(ins.build))
+        self.assertIn("mvn test", self._commands(ins.test))
         self.assertIn("mvn spring-boot:run", self._commands(ins.run))
 
         (self.root / "mvnw").write_text("#!/bin/sh\n", encoding="utf-8")
         ins = self._instructions()
         self.assertIn("./mvnw compile", self._commands(ins.build))
+        self.assertIn("./mvnw test", self._commands(ins.test))
         self.assertIn("./mvnw spring-boot:run", self._commands(ins.run))
 
     def test_python_unittest_fallback(self) -> None:

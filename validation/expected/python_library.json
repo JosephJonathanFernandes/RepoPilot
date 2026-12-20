@@ -1,0 +1,32 @@
+{
+  "languages": {
+    "required": [
+      "Python"
+    ]
+  },
+  "manifests": {
+    "required": [
+      "pyproject.toml"
+    ]
+  },
+  "entry_points": {
+    "required": [
+      "src/sample_lib/__init__.py"
+    ]
+  },
+  "important_files": {
+    "required": [
+      "pyproject.toml"
+    ]
+  },
+  "architecture_patterns": {
+    "required": [
+      "LIBRARY"
+    ]
+  },
+  "run_instructions": {
+    "required": [
+      "pip install ."
+    ]
+  }
+}

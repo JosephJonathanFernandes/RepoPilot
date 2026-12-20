@@ -6,9 +6,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from repopilot.metadata import extract_project_metadata
 from repopilot.models import (
     Architecture,
     EntryPoint,
+    ProjectMetadata,
     RepositoryEvidence,
     RepositoryFacts,
     RepositoryInventory,
@@ -25,8 +27,12 @@ def create_evidence_pack(
     entrypoints: list[EntryPoint],
     run_instructions: RunInstructions,
     architecture: Architecture,
+    *,
+    metadata: ProjectMetadata | None = None,
 ) -> RepositoryEvidence:
     repo_name = Path(inventory.root).name
+    if metadata is None:
+        metadata = extract_project_metadata(inventory)
     return RepositoryEvidence(
         repository_name=repo_name,
         inventory=inventory,
@@ -34,6 +40,7 @@ def create_evidence_pack(
         entrypoints=entrypoints,
         run_instructions=run_instructions,
         architecture=architecture,
+        metadata=metadata,
     )
 
 
@@ -62,6 +69,23 @@ def format_evidence_markdown(pack: dict[str, Any]) -> str:
 
     md.append("\n## Frameworks & Dependencies")
     md.append(", ".join(facts.get("frameworks", [])) or "None")
+
+    metadata = pack.get("metadata") or {}
+    if isinstance(metadata, dict) and any(
+        metadata.get(key)
+        for key in ("name", "version", "description", "license", "homepage", "repository_url")
+    ):
+        md.append("\n## Project Metadata")
+        for key, label in (
+            ("name", "Name"),
+            ("version", "Version"),
+            ("description", "Description"),
+            ("license", "License"),
+            ("homepage", "Homepage"),
+            ("repository_url", "Repository"),
+        ):
+            if metadata.get(key):
+                md.append(f"- **{label}:** {metadata[key]}")
 
     deps = [d.get("name") for d in facts.get("dependencies", []) if d.get("name")]
     if len(deps) > MAX_EVIDENCE_DEPENDENCIES:

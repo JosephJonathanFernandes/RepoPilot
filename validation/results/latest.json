@@ -1,6 +1,11 @@
 {
-  "repositories_evaluated": 8,
+  "repositories_evaluated": 12,
   "scanner_results": {
+    "cpp_library": {
+      "Files": 4,
+      "Directories": 3,
+      "Source Files": 3
+    },
     "fastapi_app": {
       "Files": 7,
       "Directories": 4,
@@ -9,6 +14,11 @@
     "go_app": {
       "Files": 4,
       "Directories": 6,
+      "Source Files": 3
+    },
+    "go_library": {
+      "Files": 4,
+      "Directories": 1,
       "Source Files": 3
     },
     "large_repo": {
@@ -31,6 +41,11 @@
       "Directories": 1,
       "Source Files": 3
     },
+    "python_library": {
+      "Files": 5,
+      "Directories": 3,
+      "Source Files": 3
+    },
     "react_app": {
       "Files": 7,
       "Directories": 4,
@@ -40,15 +55,28 @@
       "Files": 2,
       "Directories": 1,
       "Source Files": 1
+    },
+    "rust_library": {
+      "Files": 3,
+      "Directories": 2,
+      "Source Files": 2
     }
   },
   "facts_results": {
+    "cpp_library": {
+      "Languages Recall": "2/2",
+      "Manifests Recall": "1/1"
+    },
     "fastapi_app": {
       "Languages Recall": "1/1",
       "Frameworks Recall": "1/1",
       "Important Files Recall": "1/1"
     },
     "go_app": {
+      "Languages Recall": "1/1",
+      "Manifests Recall": "1/1"
+    },
+    "go_library": {
       "Languages Recall": "1/1",
       "Manifests Recall": "1/1"
     },
@@ -67,6 +95,11 @@
       "Languages Recall": "1/1",
       "Important Files Recall": "1/1"
     },
+    "python_library": {
+      "Languages Recall": "1/1",
+      "Manifests Recall": "1/1",
+      "Important Files Recall": "1/1"
+    },
     "react_app": {
       "Languages Recall": "1/1",
       "Frameworks Recall": "1/1",
@@ -78,13 +111,24 @@
       "Frameworks Recall": "1/1",
       "Manifests Recall": "1/1",
       "Package Managers Recall": "1/1"
+    },
+    "rust_library": {
+      "Languages Recall": "1/1",
+      "Manifests Recall": "1/1",
+      "Package Managers Recall": "1/1"
     }
   },
   "entrypoints_results": {
+    "cpp_library": {
+      "Entry Points Recall": "1/1"
+    },
     "fastapi_app": {
       "Entry Points Recall": "1/1"
     },
     "go_app": {
+      "Entry Points Recall": "1/1"
+    },
+    "go_library": {
       "Entry Points Recall": "1/1"
     },
     "large_repo": {
@@ -97,12 +141,25 @@
     "python_cli": {
       "Entry Points Recall": "1/1"
     },
+    "python_library": {
+      "Entry Points Recall": "1/1"
+    },
     "react_app": {},
     "rust_cli": {
+      "Entry Points Recall": "1/1"
+    },
+    "rust_library": {
       "Entry Points Recall": "1/1"
     }
   },
   "run_instructions_results": {
+    "cpp_library": {
+      "Run Instructions Recall": "1/1",
+      "Commands Found": [
+        "cmake --build build",
+        "cmake -S . -B build"
+      ]
+    },
     "fastapi_app": {
       "Run Instructions Recall": "2/2",
       "Commands Found": [
@@ -117,7 +174,15 @@
       "Run Instructions Recall": "1/1",
       "Commands Found": [
         "go mod download",
-        "go run ./cmd/server"
+        "go run ./cmd/server",
+        "go test ./..."
+      ]
+    },
+    "go_library": {
+      "Run Instructions Recall": "2/2",
+      "Commands Found": [
+        "go mod download",
+        "go test ./..."
       ]
     },
     "large_repo": {
@@ -143,6 +208,13 @@
         "python main.py"
       ]
     },
+    "python_library": {
+      "Run Instructions Recall": "1/1",
+      "Commands Found": [
+        "pip install .",
+        "python -m unittest discover"
+      ]
+    },
     "react_app": {
       "Run Instructions Recall": "1/1",
       "Commands Found": [
@@ -153,15 +225,29 @@
       "Run Instructions Recall": "2/2",
       "Commands Found": [
         "cargo build",
-        "cargo run"
+        "cargo run",
+        "cargo test"
+      ]
+    },
+    "rust_library": {
+      "Run Instructions Recall": "2/2",
+      "Commands Found": [
+        "cargo build",
+        "cargo test"
       ]
     }
   },
   "architecture_results": {
+    "cpp_library": {
+      "Patterns Recall": "1/1"
+    },
     "fastapi_app": {
       "Patterns Recall": "1/1"
     },
     "go_app": {},
+    "go_library": {
+      "Patterns Recall": "1/1"
+    },
     "large_repo": {},
     "monorepo": {
       "Patterns Recall": "1/1"
@@ -172,10 +258,16 @@
     "python_cli": {
       "Patterns Recall": "1/1"
     },
+    "python_library": {
+      "Patterns Recall": "1/1"
+    },
     "react_app": {
       "Patterns Recall": "1/1"
     },
     "rust_cli": {
+      "Patterns Recall": "1/1"
+    },
+    "rust_library": {
       "Patterns Recall": "1/1"
     }
   },
@@ -184,7 +276,7 @@
   "confidence_audit": {
     "high_correct": 11,
     "high_incorrect": 0,
-    "medium_correct": 1,
+    "medium_correct": 9,
     "medium_incorrect": 0
   },
   "findings": [

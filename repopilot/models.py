@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -108,6 +108,21 @@ class Architecture:
 
 
 @dataclass
+class ProjectMetadata:
+    name: str = ""
+    version: str = ""
+    description: str = ""
+    license: str = ""
+    homepage: str = ""
+    repository_url: str = ""
+    license_files: list[str] = field(default_factory=list)
+    ci_files: list[str] = field(default_factory=list)
+    has_tests: bool = False
+    has_docker: bool = False
+    lines_by_language: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass
 class RepositoryEvidence:
     repository_name: str
     inventory: RepositoryInventory
@@ -115,6 +130,7 @@ class RepositoryEvidence:
     entrypoints: list[EntryPoint]
     run_instructions: RunInstructions
     architecture: Architecture
+    metadata: ProjectMetadata | None = None
 
 
 @dataclass

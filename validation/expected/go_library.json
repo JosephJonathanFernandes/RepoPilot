@@ -1,0 +1,28 @@
+{
+  "languages": {
+    "required": [
+      "Go"
+    ]
+  },
+  "manifests": {
+    "required": [
+      "go.mod"
+    ]
+  },
+  "entry_points": {
+    "required": [
+      "widget.go"
+    ]
+  },
+  "architecture_patterns": {
+    "required": [
+      "LIBRARY"
+    ]
+  },
+  "run_instructions": {
+    "required": [
+      "go mod download",
+      "go test ./..."
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+[package]
+name = "sample-core"
+version = "0.2.0"
+description = "Sample Rust library"
+license = "MIT"

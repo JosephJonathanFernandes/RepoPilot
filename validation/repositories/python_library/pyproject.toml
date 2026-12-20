@@ -1,0 +1,5 @@
+[project]
+name = "sample-lib"
+version = "0.1.0"
+description = "A sample Python library"
+license = {text = "MIT"}

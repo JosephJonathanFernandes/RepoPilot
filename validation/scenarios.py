@@ -136,6 +136,83 @@ def get_scenarios() -> list[Scenario]:
             },
         ),
         Scenario(
+            name="python_library",
+            files={
+                "pyproject.toml": (
+                    '[project]\nname = "sample-lib"\nversion = "0.1.0"\n'
+                    'description = "A sample Python library"\nlicense = {text = "MIT"}\n'
+                ),
+                "src/sample_lib/__init__.py": "__all__ = ['core']\n",
+                "src/sample_lib/core.py": "def run():\n    return 'ok'\n",
+                "tests/test_core.py": "def test_run():\n    assert True\n",
+                "README.md": "# Sample Library\n\n```bash\npip install .\n```\n",
+            },
+            expected={
+                "languages": {"required": ["Python"]},
+                "manifests": {"required": ["pyproject.toml"]},
+                "entry_points": {"required": ["src/sample_lib/__init__.py"]},
+                "important_files": {"required": ["pyproject.toml"]},
+                "architecture_patterns": {"required": ["LIBRARY"]},
+                "run_instructions": {"required": ["pip install ."]},
+            },
+        ),
+        Scenario(
+            name="rust_library",
+            files={
+                "Cargo.toml": (
+                    '[package]\nname = "sample-core"\nversion = "0.2.0"\n'
+                    'description = "Sample Rust library"\nlicense = "MIT"\n'
+                ),
+                "src/lib.rs": "pub fn compute() -> i32 {\n    42\n}\n",
+                "tests/integration.rs": "#[test]\nfn works() {}\n",
+            },
+            expected={
+                "languages": {"required": ["Rust"]},
+                "manifests": {"required": ["Cargo.toml"]},
+                "package_managers": {"required": ["cargo"]},
+                "entry_points": {"required": ["src/lib.rs"]},
+                "architecture_patterns": {"required": ["LIBRARY"]},
+                "run_instructions": {"required": ["cargo build", "cargo test"]},
+            },
+        ),
+        Scenario(
+            name="go_library",
+            files={
+                "go.mod": "module github.com/example/widget\n\ngo 1.22\n",
+                "widget.go": "package widget\n\ntype Widget struct{}\n",
+                "widget_test.go": 'package widget\n\nimport "testing"\n\nfunc TestWidget(t *testing.T) {}\n',
+                "internal/helper.go": "package internal\n\nfunc Help() {}\n",
+            },
+            expected={
+                "languages": {"required": ["Go"]},
+                "manifests": {"required": ["go.mod"]},
+                "entry_points": {"required": ["widget.go"]},
+                "architecture_patterns": {"required": ["LIBRARY"]},
+                "run_instructions": {"required": ["go mod download", "go test ./..."]},
+            },
+        ),
+        Scenario(
+            name="cpp_library",
+            files={
+                "CMakeLists.txt": (
+                    "cmake_minimum_required(VERSION 3.16)\n"
+                    "project(SampleWidget VERSION 1.0.0)\n"
+                    "add_library(sample_widget src/sample_widget.cpp)\n"
+                ),
+                "include/sample_widget.h": "#pragma once\nint widget_value();\n",
+                "src/sample_widget.cpp": '#include "sample_widget.h"\n'
+                "int widget_value() { return 7; }\n",
+                "tests/test_widget.cpp": "int main() { return 0; }\n",
+            },
+            expected={
+                "languages": {"required": ["C++", "C/C++"]},
+                "manifests": {"required": ["CMakeLists.txt"]},
+                "entry_points": {"required": ["include/sample_widget.h"]},
+                "architecture_patterns": {"required": ["LIBRARY"]},
+                "run_instructions": {"required": ["cmake --build build"]},
+            },
+        ),
+        Scenario(
             name="monorepo",
             files={
                 "package.json": '{"workspaces": ["apps/*", "packages/*"]}',

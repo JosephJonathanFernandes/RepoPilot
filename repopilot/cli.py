@@ -19,15 +19,18 @@ from repopilot.entrypoints import detect_entrypoints
 from repopilot.evidence import create_evidence_pack
 from repopilot.facts import extract_facts
 from repopilot.llm import GeminiProvider, generate_explanation
+from repopilot.metadata import extract_project_metadata
 from repopilot.models import (
     Architecture,
     EntryPoint,
     ExplanationResponse,
+    ProjectMetadata,
     RepositoryFacts,
     RepositoryInventory,
     RunInstruction,
     RunInstructions,
 )
+from repopilot.report import format_explanation_markdown, format_markdown_report
 from repopilot.run_instructions import detect_run_instructions
 from repopilot.scanner import scan_repository
 from repopilot.utils import CONFIDENCE_ORDER, setup_logging
@@ -55,7 +58,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Output results in JSON format",
+        help="Output results in JSON format (alias for --format json)",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("human", "json", "markdown"),
+        default=None,
+        help="Output format: human (default), json, or markdown",
     )
     parser.add_argument(
         "--output",
@@ -85,8 +94,9 @@ def _build_explanation(
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured.")
+    metadata = extract_project_metadata(inventory)
     evidence_pack = create_evidence_pack(
-        inventory, facts, entrypoints, run_instructions, architecture
+        inventory, facts, entrypoints, run_instructions, architecture, metadata=metadata
     )
     provider = GeminiProvider(api_key=api_key)
     return generate_explanation(evidence_pack, provider)
@@ -100,7 +110,12 @@ def _sorted_instructions(instructions: list[RunInstruction]) -> list[RunInstruct
     )
 
 
-def analyze(path: str | Path, explain: bool = False, as_json: bool = False) -> dict[str, Any] | str:
+def analyze(
+    path: str | Path,
+    explain: bool = False,
+    as_json: bool = False,
+    output_format: str | None = None,
+) -> dict[str, Any] | str:
     """Run the full deterministic pipeline and return a serializable result."""
     try:
         inventory = scan_repository(str(path))
@@ -108,15 +123,21 @@ def analyze(path: str | Path, explain: bool = False, as_json: bool = False) -> d
         logger.error("Error scanning repository: %s", exc)
         raise
 
+    fmt = output_format or ("json" if as_json else "human")
+    if fmt not in ("human", "json", "markdown"):
+        raise ValueError(f"Unsupported output format: {fmt}")
+
     facts = extract_facts(inventory)
-    entrypoints = detect_entrypoints(inventory, facts)
+    metadata = extract_project_metadata(inventory)
+    entrypoints = detect_entrypoints(inventory, facts, metadata=metadata)
     run_instructions = detect_run_instructions(inventory, facts, entrypoints)
     architecture = detect_architecture(inventory, facts, entrypoints, run_instructions)
 
-    if as_json:
+    if fmt == "json":
         payload: dict[str, Any] = {
             "inventory": dataclasses.asdict(inventory),
             "facts": dataclasses.asdict(facts),
+            "metadata": dataclasses.asdict(metadata),
             "entrypoints": [dataclasses.asdict(e) for e in entrypoints],
             "run_instructions": dataclasses.asdict(run_instructions),
             "architecture": dataclasses.asdict(architecture),
@@ -131,6 +152,27 @@ def analyze(path: str | Path, explain: bool = False, as_json: bool = False) -> d
                 payload["explanation"] = {"error": str(exc)}
         return payload
 
+    if fmt == "markdown":
+        report = format_markdown_report(
+            inventory,
+            facts,
+            entrypoints,
+            run_instructions,
+            architecture,
+            metadata=metadata,
+        )
+        if explain:
+            try:
+                explanation = _build_explanation(
+                    inventory, facts, entrypoints, run_instructions, architecture
+                )
+            except Exception as exc:  # noqa: BLE001
+                error = "\n".join(f"> {line}" if line else ">" for line in str(exc).split("\n"))
+                report += f"\n## Why This Structure?\n\nLLM explanation unavailable:\n\n{error}\n"
+            else:
+                report += "\n" + format_explanation_markdown(explanation)
+        return report
+
     return _format_human(
         inventory,
         facts,
@@ -138,6 +180,7 @@ def analyze(path: str | Path, explain: bool = False, as_json: bool = False) -> d
         run_instructions,
         architecture,
         explain=explain,
+        metadata=metadata,
     )
 
 
@@ -189,6 +232,7 @@ def _format_human(
     architecture: Architecture,
     *,
     explain: bool = False,
+    metadata: ProjectMetadata | None = None,
 ) -> str:
     lines: list[str] = []
 
@@ -210,6 +254,34 @@ def _format_human(
 
     lines.append("PROJECT")
     lines.append(f"  {primary_lang} {primary_arch}")
+    if metadata is not None:
+        if metadata.name:
+            lines.append(f"  Name: {metadata.name}")
+        if metadata.version:
+            lines.append(f"  Version: {metadata.version}")
+        if metadata.description:
+            description = " ".join(metadata.description.split())
+            lines.append(f"  Description: {description}")
+        if metadata.license:
+            lines.append(f"  License: {metadata.license}")
+        if metadata.homepage:
+            lines.append(f"  Homepage: {metadata.homepage}")
+        if metadata.repository_url:
+            lines.append(f"  Repository: {metadata.repository_url}")
+        if metadata.lines_by_language:
+            line_parts = ", ".join(
+                f"{language}: {count:,}" for language, count in metadata.lines_by_language.items()
+            )
+            lines.append(f"  Lines by language: {line_parts}")
+        health_signals: list[str] = []
+        if metadata.has_tests:
+            health_signals.append("tests")
+        if metadata.ci_files:
+            health_signals.append(f"CI ({len(metadata.ci_files)} files)")
+        if metadata.has_docker:
+            health_signals.append("Docker")
+        if health_signals:
+            lines.append(f"  Health signals: {', '.join(health_signals)}")
     lines.append("")
 
     # --- How to run ---
@@ -354,21 +426,33 @@ def main(argv: list[str] | None = None) -> int:
 
     load_dotenv()  # Load GEMINI_API_KEY from .env if present
 
+    if args.json and args.format not in (None, "json"):
+        print("Error: --json cannot be combined with --format markdown/human.", file=sys.stderr)
+        return 2
+    if args.json:
+        args.format = "json"
+
     target_path = Path(args.path)
-    if not target_path.exists():
-        print(f"Error: Directory '{args.path}' does not exist.", file=sys.stderr)
-        return 1
-    if not target_path.is_dir():
-        print(f"Error: '{args.path}' is not a directory.", file=sys.stderr)
+    if not target_path.exists() or not target_path.is_dir():
+        if not target_path.exists():
+            message = f"Error: Directory '{args.path}' does not exist."
+        else:
+            message = f"Error: '{args.path}' is not a directory."
+        print(message, file=sys.stderr)
         return 1
 
     try:
-        result = analyze(target_path, explain=args.explain, as_json=args.json)
+        result = analyze(
+            target_path,
+            explain=args.explain,
+            as_json=args.json,
+            output_format=args.format,
+        )
     except Exception as exc:  # noqa: BLE001
         print(f"Error analyzing repository: {exc}", file=sys.stderr)
         return 1
 
-    if args.json:
+    if args.format == "json":
         if not isinstance(result, dict):
             print("Error producing JSON output.", file=sys.stderr)
             return 1

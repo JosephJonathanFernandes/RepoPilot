@@ -392,10 +392,17 @@ def detect_architecture(
             )
         )
 
-    has_lib_entry = any(ep.type == "package_entry" for ep in entrypoints)
+    has_lib_entry = any(ep.type in ("package_entry", "library_entry") for ep in entrypoints)
     is_lib_manifest = any(
         manifest in facts.manifests
-        for manifest in ("setup.py", "pyproject.toml", "Cargo.toml", "pom.xml")
+        for manifest in (
+            "setup.py",
+            "pyproject.toml",
+            "Cargo.toml",
+            "pom.xml",
+            "CMakeLists.txt",
+            "go.mod",
+        )
     )
     is_app_pattern = any(pattern.name in ("BACKEND_API", "FRONTEND") for pattern in patterns)
     if (has_lib_entry or (is_lib_manifest and not has_cli)) and not is_app_pattern:

@@ -123,6 +123,30 @@ class TestArchitectureAdvanced(unittest.TestCase):
         arch = self._arch()
         self.assertTrue(any(pattern.name == "LIBRARY" for pattern in arch.patterns))
 
+    def test_go_library_without_main_is_library(self) -> None:
+        (self.root / "go.mod").write_text("module example.com/widget\n", encoding="utf-8")
+        (self.root / "widget.go").write_text(
+            "package widget\n\ntype Widget struct{}\n", encoding="utf-8"
+        )
+
+        arch = self._arch()
+        self.assertTrue(any(pattern.name == "LIBRARY" for pattern in arch.patterns))
+        self.assertFalse(any(pattern.name == "CLI_SCRIPT" for pattern in arch.patterns))
+
+    def test_cmake_library_without_main_is_library(self) -> None:
+        (self.root / "CMakeLists.txt").write_text(
+            "project(Widget)\nadd_library(widget src/widget.cpp)\n", encoding="utf-8"
+        )
+        (self.root / "include").mkdir()
+        (self.root / "include" / "widget.h").write_text("#pragma once\n", encoding="utf-8")
+        (self.root / "src").mkdir()
+        (self.root / "src" / "widget.cpp").write_text(
+            '#include "widget.h"\nint value() { return 1; }\n', encoding="utf-8"
+        )
+
+        arch = self._arch()
+        self.assertTrue(any(pattern.name == "LIBRARY" for pattern in arch.patterns))
+
 
 if __name__ == "__main__":
     unittest.main()
