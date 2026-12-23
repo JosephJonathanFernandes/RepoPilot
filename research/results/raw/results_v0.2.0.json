@@ -13,33 +13,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
+        "entry_point": "src/black/__init__.py",
         "run_command": "black {source_file_or_directory}",
-        "framework": null,
+        "framework": "Click",
         "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "primary_evidence_file": "pyproject.toml"
       },
-      "latency": 1.9771316051483154
+      "latency": 1.7622170448303223
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "src/black/__init__.py",
-        "run_command": "black {source_file_or_directory}",
-        "framework": null,
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 19.177053213119507
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": "src/black/__main__.py",
-        "run_command": "black",
-        "framework": "Python",
-        "architecture": "CLI/Script",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 22.945587873458862
+      "latency": 0.0
     }
   },
   {
@@ -56,33 +48,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "python src/flask/__init__.py",
-        "framework": null,
+        "entry_point": "src/flask/cli.py",
+        "run_command": "flask",
+        "framework": "Click",
         "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "primary_evidence_file": "pyproject.toml"
       },
-      "latency": 1.147939682006836
+      "latency": 0.4108600616455078
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "src/flask/cli.py",
-        "run_command": "python src/flask/cli.py",
-        "framework": "Flask",
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 25.441970586776733
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": "src/flask/cli.py",
-        "run_command": "flask run",
-        "framework": "Flask",
-        "architecture": "Library",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 24.63435125350952
+      "latency": 0.0
     }
   },
   {
@@ -99,33 +83,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "$ uv run fastapi dev",
-        "framework": null,
+        "entry_point": "fastapi/cli.py",
+        "run_command": "uv run fastapi dev",
+        "framework": "Flask",
         "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "primary_evidence_file": "pyproject.toml"
       },
-      "latency": 12.972002029418945
+      "latency": 5.721225261688232
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "fastapi/__init__.py",
-        "run_command": "$ uv run fastapi dev",
-        "framework": "FastAPI",
-        "architecture": "Web API",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 37.937053203582764
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": null,
-        "run_command": "mkdocs serve",
-        "framework": "FastAPI",
-        "architecture": "Library",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 36.15557026863098
+      "latency": 0.0
     }
   },
   {
@@ -142,33 +118,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "python rich/__init__.py",
-        "framework": null,
-        "architecture": "LIBRARY",
-        "primary_evidence_file": null
+        "entry_point": "rich/__init__.py",
+        "run_command": "python -m rich",
+        "framework": "pytest",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "rich/__init__.py"
       },
-      "latency": 3.278128147125244
+      "latency": 1.3628783226013184
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "rich/__main__.py",
-        "run_command": "python -m rich",
-        "framework": null,
-        "architecture": "LIBRARY",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 13.795726537704468
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": "rich/__main__.py",
-        "run_command": "python -m rich",
-        "framework": "Poetry",
-        "architecture": "Library",
-        "primary_evidence_file": "pyproject.toml"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 10.842341423034668
+      "latency": 0.0
     }
   },
   {
@@ -185,33 +153,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "npm install -g express-generator@4",
+        "entry_point": "index.js",
+        "run_command": null,
         "framework": null,
-        "architecture": "AMBIGUOUS",
-        "primary_evidence_file": null
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "index.js"
       },
-      "latency": 0.6997694969177246
+      "latency": 0.4527699947357178
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "index.js",
-        "run_command": "npm start",
-        "framework": "express",
-        "architecture": null,
-        "primary_evidence_file": "package.json"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 6.063629865646362
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": "index.js",
-        "run_command": "npm test",
-        "framework": "Express.js",
-        "architecture": "Library",
-        "primary_evidence_file": "package.json"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 12.246052026748657
+      "latency": 0.0
     }
   },
   {
@@ -234,27 +194,19 @@
         "architecture": "MONOREPO",
         "primary_evidence_file": null
       },
-      "latency": 48.780827045440674
+      "latency": 24.302995920181274
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": null,
-        "run_command": null,
-        "framework": "React",
-        "architecture": "MONOREPO",
-        "primary_evidence_file": "package.json"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 80.73433876037598
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": "compiler/apps/playground/app/page.tsx",
-        "run_command": "yarn workspace playground dev",
-        "framework": "React",
-        "architecture": "Monorepo",
-        "primary_evidence_file": "package.json"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 32.758700370788574
+      "latency": 0.0
     }
   },
   {
@@ -273,31 +225,23 @@
       "results": {
         "entry_point": null,
         "run_command": "npm run build",
-        "framework": null,
+        "framework": "Express",
         "architecture": "MONOREPO",
         "primary_evidence_file": null
       },
-      "latency": 27.02798581123352
+      "latency": 5.0467681884765625
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": null,
-        "run_command": null,
-        "framework": "NestJS",
-        "architecture": "MONOREPO",
-        "primary_evidence_file": "package.json"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 47.04754829406738
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": null,
-        "run_command": "npm run build",
-        "framework": "NestJS",
-        "architecture": "Library/Framework",
-        "primary_evidence_file": "package.json"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 31.927613496780396
+      "latency": 0.0
     }
   },
   {
@@ -314,33 +258,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
+        "entry_point": "gin.go",
         "run_command": null,
-        "framework": null,
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "framework": "Go modules",
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "gin.go"
       },
-      "latency": 0.35807275772094727
+      "latency": 0.16633915901184082
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "doc.go",
-        "run_command": null,
-        "framework": "Go modules",
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": "doc.go"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 18.124346494674683
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": null,
-        "run_command": null,
-        "framework": "Go",
-        "architecture": "Library/Framework",
-        "primary_evidence_file": "README.md"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 23.5974862575531
+      "latency": 0.0
     }
   },
   {
@@ -357,33 +293,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
+        "entry_point": "cobra.go",
         "run_command": "go install github.com/spf13/cobra-cli@latest",
-        "framework": null,
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "framework": "Go modules",
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "cobra.go"
       },
-      "latency": 0.23128032684326172
+      "latency": 0.13534879684448242
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "cobra_test.go",
-        "run_command": null,
-        "framework": "Go modules",
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": "cobra_test.go"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 29.000146865844727
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": null,
-        "run_command": null,
-        "framework": "Go",
-        "architecture": "Library",
-        "primary_evidence_file": "README.md"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 9.8053138256073
+      "latency": 0.0
     }
   },
   {
@@ -400,33 +328,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
+        "entry_point": "main.go",
         "run_command": "docker run app",
-        "framework": null,
+        "framework": "Cobra",
         "architecture": "BACKEND_API",
-        "primary_evidence_file": null
+        "primary_evidence_file": "main.go"
       },
-      "latency": 8.97386622428894
+      "latency": 3.8012936115264893
     },
     "repopilot_d_llm": {
       "results": {
-        "entry_point": "main.go",
-        "run_command": "go run .",
-        "framework": "Go modules",
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": "main.go"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 19.745135068893433
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "entry_point": "main.go",
-        "run_command": "go run main.go",
-        "framework": "Go",
-        "architecture": "CLI/Script",
-        "primary_evidence_file": "README.md"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 17.376816034317017
+      "latency": 0.0
     }
   },
   {
@@ -443,29 +363,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "git clone https://github.com/spring-projects/spring-petclinic.git",
-        "framework": null,
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
-      },
-      "latency": 0.5071253776550293
-    },
-    "repopilot_d_llm": {
-      "results": {
         "entry_point": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
         "run_command": "./mvnw spring-boot:run",
         "framework": "Spring Boot",
-        "architecture": "Web Application (MVC)",
+        "architecture": "BACKEND_API",
         "primary_evidence_file": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java"
       },
-      "latency": 17.89501142501831
+      "latency": 0.2941277027130127
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 62.23337650299072
+      "latency": 0.0
     }
   },
   {
@@ -483,24 +399,24 @@
     "repopilot_d": {
       "results": {
         "entry_point": null,
-        "run_command": "<dependency>",
+        "run_command": "./mvnw spring-boot:run",
         "framework": null,
-        "architecture": "CLI_SCRIPT",
+        "architecture": "LIBRARY",
         "primary_evidence_file": null
       },
-      "latency": 13.644400358200073
+      "latency": 7.0692384243011475
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 66.81425046920776
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 35.020981788635254
+      "latency": 0.0
     }
   },
   {
@@ -517,25 +433,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "using json = nlohmann::json;",
+        "entry_point": "include/nlohmann/json.hpp",
+        "run_command": "make run_benchmarks",
         "framework": null,
-        "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "include/nlohmann/json.hpp"
       },
-      "latency": 3.8127267360687256
+      "latency": 1.163426160812378
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 36.18122673034668
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 34.381662130355835
+      "latency": 0.0
     }
   },
   {
@@ -552,25 +468,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "export BUILD_TLS=yes            # optional \u2014 TLS support (needs OpenSSL dev libs)",
+        "entry_point": "src/server.c",
+        "run_command": "make -j \"$(nproc)\"",
         "framework": null,
         "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "primary_evidence_file": "src/server.c"
       },
-      "latency": 3.496724843978882
+      "latency": 3.913262128829956
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 37.81973743438721
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 40.31990957260132
+      "latency": 0.0
     }
   },
   {
@@ -587,25 +503,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "python ci/generate.py",
-        "framework": null,
-        "architecture": "LIBRARY",
-        "primary_evidence_file": null
+        "entry_point": "src/bin/cargo/main.rs",
+        "run_command": "python publish.py",
+        "framework": "Rust/Cargo",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "Cargo.toml"
       },
-      "latency": 5.348920822143555
+      "latency": 4.864525556564331
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 38.00842356681824
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 33.47700357437134
+      "latency": 0.0
     }
   },
   {
@@ -622,25 +538,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
+        "entry_point": "tokio/src/lib.rs",
         "run_command": "cargo build",
-        "framework": null,
+        "framework": "Rust/Cargo",
         "architecture": "LIBRARY",
-        "primary_evidence_file": null
+        "primary_evidence_file": "tokio/src/lib.rs"
       },
-      "latency": 3.069298267364502
+      "latency": 1.6374084949493408
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 35.51562523841858
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 34.10133218765259
+      "latency": 0.0
     }
   },
   {
@@ -658,24 +574,24 @@
     "repopilot_d": {
       "results": {
         "entry_point": null,
-        "run_command": "yarn run codesandbox:build",
+        "run_command": "make clean-runtime-helpers",
         "framework": null,
         "architecture": "MONOREPO",
         "primary_evidence_file": null
       },
-      "latency": 107.45521783828735
+      "latency": 74.57365202903748
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 140.75075387954712
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 35.943912982940674
+      "latency": 0.0
     }
   },
   {
@@ -694,23 +610,23 @@
       "results": {
         "entry_point": null,
         "run_command": "pnpm run ng-dev",
-        "framework": null,
+        "framework": "Angular",
         "architecture": "MONOREPO",
         "primary_evidence_file": null
       },
-      "latency": 21.452157974243164
+      "latency": 34.3779456615448
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 54.925740480422974
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 38.647581577301025
+      "latency": 0.0
     }
   },
   {
@@ -727,25 +643,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "import chalk from 'chalk';",
+        "entry_point": "source/index.js",
+        "run_command": null,
         "framework": null,
-        "architecture": "AMBIGUOUS",
-        "primary_evidence_file": null
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
       },
-      "latency": 0.0811624526977539
+      "latency": 0.06778168678283691
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 33.29692769050598
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 33.511629819869995
+      "latency": 0.0
     }
   },
   {
@@ -762,25 +678,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": "python build-project/build-project.py",
-        "framework": null,
+        "entry_point": "src/pip/_internal/cli/main.py",
+        "run_command": "pip",
+        "framework": "pytest",
         "architecture": "CLI_SCRIPT",
-        "primary_evidence_file": null
+        "primary_evidence_file": "pyproject.toml"
       },
-      "latency": 3.0146522521972656
+      "latency": 5.0741894245147705
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 38.03612565994263
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 37.8279550075531
+      "latency": 0.0
     }
   },
   {
@@ -797,25 +713,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
+        "entry_point": "src/main.ts",
         "run_command": "npx nx serve api",
-        "framework": null,
-        "architecture": "AMBIGUOUS",
-        "primary_evidence_file": null
+        "framework": "Express",
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "src/main.ts"
       },
-      "latency": 0.20348882675170898
+      "latency": 0.20273733139038086
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 32.752503871917725
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 32.62315845489502
+      "latency": 0.0
     }
   },
   {
@@ -832,25 +748,25 @@
     },
     "repopilot_d": {
       "results": {
-        "entry_point": null,
-        "run_command": null,
-        "framework": null,
+        "entry_point": "hello.go",
+        "run_command": "go run .",
+        "framework": "Gin",
         "architecture": "BACKEND_API",
-        "primary_evidence_file": null
+        "primary_evidence_file": "hello.go"
       },
-      "latency": 0.15119576454162598
+      "latency": 0.09752726554870605
     },
     "repopilot_d_llm": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 32.32082724571228
+      "latency": 0.0
     },
     "gemini_direct": {
       "results": {
-        "error": "Failed to communicate with Gemini API: HTTP Error 429: Too Many Requests"
+        "error": "LLM disabled (--no-llm)"
       },
-      "latency": 32.90615463256836
+      "latency": 0.0
     }
   }
 ]
