@@ -182,10 +182,10 @@
       ]
     },
     "fastapi_app": {
-      "Run Instructions Recall": "2/2",
+      "Run Instructions Recall": "3/3",
       "Commands Found": [
         "pip install -r requirements.txt",
-        "python -m unittest discover",
+        "pytest",
         "python -m venv venv",
         "python app/main.py",
         "uvicorn app.main:app --reload"

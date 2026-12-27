@@ -23,6 +23,11 @@ BUILD_KEYWORDS = ["build"]
 README_FILENAMES = ("README.md", "README.rst", "README.txt")
 GO_CMD_MIN_PARTS = 3
 _RST_UNDERLINE_RE = re.compile(r"^[=\-~^\"']{3,}$")
+_PROMPT_PREFIXES = ("$ ", "> ")
+_LONE_PROMPTS = frozenset({"$", ">"})
+_OUTPUT_BANNER_RE = re.compile(r"^[=\-*_~]{3,}")
+_SENTENCE_END_RE = re.compile(r"[A-Za-z0-9][.!?]$")
+_DRIVE_PATH_RE = re.compile(r"^[A-Za-z]:[\\/]")
 _FENCE_PREFIXES = ("```", "~~~")
 _SHELL_FENCE_LANGUAGES = frozenset(
     {
@@ -78,15 +83,61 @@ def _is_env_assignment(command: str) -> bool:
     return "&&" not in command and ";" not in command
 
 
+def _is_prompt_line(stripped: str) -> bool:
+    """Return True for shell-transcript lines prefixed by a command prompt."""
+    return stripped in _LONE_PROMPTS or stripped.startswith(_PROMPT_PREFIXES)
+
+
+def _has_unquoted_colon_space(line: str) -> bool:
+    quote = ""
+    escaped = False
+    for idx, char in enumerate(line):
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\" and quote == '"':
+                escaped = True
+            elif char == quote:
+                quote = ""
+            continue
+        if char in ("'", '"'):
+            quote = char
+        elif char == ":" and idx + 1 < len(line) and line[idx + 1].isspace():
+            return True
+    return False
+
+
+def _first_token_has_colon(command: str) -> bool:
+    first = command.split(maxsplit=1)[0]
+    if ":" not in first or "=" in first or first[:1] in ("'", '"'):
+        return False
+    return not _DRIVE_PATH_RE.match(first)
+
+
+def _looks_like_command(command: str) -> bool:
+    """Reject command-output and prose lines captured from fenced blocks."""
+    if command in _LONE_PROMPTS or not any(char.isalnum() for char in command):
+        return False
+    if _OUTPUT_BANNER_RE.match(command):
+        return False
+    if _has_unquoted_colon_space(command) or _first_token_has_colon(command):
+        return False
+    return not (" " in command and _SENTENCE_END_RE.search(command))
+
+
 def _record_readme_command(commands: dict[str, list[str]], category: str, stripped: str) -> None:
     if not stripped or stripped.startswith("#"):
         return
     command = stripped
-    if command.startswith(("$ ", "> ")):
+    if command.startswith(_PROMPT_PREFIXES):
         command = command[2:].strip()
-    if not command or command.startswith(("git clone ", "cd ")):
+    if not command or command in _LONE_PROMPTS:
+        return
+    if command.startswith(("git clone ", "cd ")):
         return
     if _is_env_assignment(command):
+        return
+    if not _looks_like_command(command):
         return
     commands[category].append(command)
 
@@ -104,6 +155,7 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
     code_block_allowed = True
     in_rst_code_block = False
     rst_code_allowed = True
+    in_prompt_transcript = False
     index = 0
 
     while index < len(lines):
@@ -114,8 +166,12 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
             if stripped.startswith(_FENCE_PREFIXES):
                 in_code_block = False
                 code_block_allowed = True
+                in_prompt_transcript = False
             elif current_cat and code_block_allowed:
-                _record_readme_command(commands, current_cat, stripped)
+                if _is_prompt_line(stripped):
+                    in_prompt_transcript = True
+                if not in_prompt_transcript or _is_prompt_line(stripped):
+                    _record_readme_command(commands, current_cat, stripped)
             index += 1
             continue
 
@@ -125,15 +181,20 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
                 continue
             if raw_line[:1] in (" ", "\t"):
                 if current_cat and rst_code_allowed:
-                    _record_readme_command(commands, current_cat, stripped)
+                    if _is_prompt_line(stripped):
+                        in_prompt_transcript = True
+                    if not in_prompt_transcript or _is_prompt_line(stripped):
+                        _record_readme_command(commands, current_cat, stripped)
                 index += 1
                 continue
             in_rst_code_block = False
             rst_code_allowed = True
+            in_prompt_transcript = False
 
         if stripped.startswith(_FENCE_PREFIXES):
             in_code_block = True
             code_block_allowed = _language_allowed(stripped.lstrip("`~"))
+            in_prompt_transcript = False
             index += 1
             continue
 
@@ -141,6 +202,7 @@ def _extract_readme_commands(filepath: Path) -> dict[str, list[str]]:
             current_cat and stripped.endswith("::")
         ):
             in_rst_code_block = True
+            in_prompt_transcript = False
             rst_info = ""
             for directive in (".. code-block::", ".. code::"):
                 if stripped.startswith(directive):

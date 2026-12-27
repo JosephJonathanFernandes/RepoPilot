@@ -219,6 +219,77 @@ mytool = "demo.cli:main"
         self.assertFalse(any("using json" in command for command in all_commands))
         self.assertFalse(any("BUILD_TLS" in command for command in all_commands))
 
+    def test_readme_prompt_transcript_ignores_command_output(self) -> None:
+        (self.root / "README.rst").write_text(
+            "Testing\n"
+            "=======\n"
+            "\n"
+            ".. code-block:: console\n"
+            "\n"
+            "    $ pytest\n"
+            "    ============================= test session starts =============================\n"
+            "    platform linux -- Python 3.14.0\n"
+            "    tests/test_api.py .                                                             [100%]\n"
+            "    =\n"
+            "    $\n"
+            "    $ pytest tests/test_api.py::test_route\n",
+            encoding="utf-8",
+        )
+
+        ins = self._instructions()
+
+        self.assertEqual(
+            self._commands(ins.test),
+            ["pytest", "pytest tests/test_api.py::test_route"],
+        )
+
+    def test_readme_ignores_command_output_block_lines(self) -> None:
+        (self.root / "README.md").write_text(
+            "# Testing\n"
+            "\n"
+            "```\n"
+            "===============================================================================\n"
+            "json/tests/src/make_test_data_available.hpp:21:\n"
+            "TEST CASE:  check test suite is downloaded\n"
+            "values: REQUIRE( false )\n"
+            "logged: Test data not found in 'json/cmake-build-debug/json_test_data'.\n"
+            "Please execute target 'download_test_data' before running this test suite.\n"
+            "See <https://github.com/nlohmann/json#execute-unit-tests> for more information.\n"
+            "```\n"
+            "\n"
+            "```shell\n"
+            "ctest --output-on-failure\n"
+            "```\n",
+            encoding="utf-8",
+        )
+
+        ins = self._instructions()
+
+        self.assertEqual(self._commands(ins.test), ["ctest --output-on-failure"])
+
+    def test_readme_keeps_commands_with_colons_and_quotes(self) -> None:
+        (self.root / "README.md").write_text(
+            "# Usage\n"
+            "\n"
+            "```bash\n"
+            "docker run -p 8080:8080 myapp\n"
+            'curl -H "Accept: application/json" https://example.com\n'
+            "python -m pytest tests/test_api.py::test_route\n"
+            "```\n",
+            encoding="utf-8",
+        )
+
+        ins = self._instructions()
+
+        self.assertEqual(
+            self._commands(ins.run),
+            [
+                "docker run -p 8080:8080 myapp",
+                'curl -H "Accept: application/json" https://example.com',
+                "python -m pytest tests/test_api.py::test_route",
+            ],
+        )
+
     def test_readme_rst_ignores_non_shell_code_block(self) -> None:
         (self.root / "README.rst").write_text(
             "Usage\n"

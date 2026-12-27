@@ -195,8 +195,8 @@ Run Instructions
 - Commands Found: ['cmake --build build', 'cmake -S . -B build']
 
 **fastapi_app**:
-- Run Instructions Recall: 2/2
-- Commands Found: ['pip install -r requirements.txt', 'python -m unittest discover', 'python -m venv venv', 'python app/main.py', 'uvicorn app.main:app --reload']
+- Run Instructions Recall: 3/3
+- Commands Found: ['pip install -r requirements.txt', 'pytest', 'python -m venv venv', 'python app/main.py', 'uvicorn app.main:app --reload']
 
 **go_app**:
 - Run Instructions Recall: 1/1

@@ -43,7 +43,10 @@ def get_scenarios() -> list[Scenario]:
                 "README.md": (
                     "# Setup\n\n```bash\npython -m venv venv\n"
                     "pip install -r requirements.txt\n```\n"
-                    "# Usage\n```bash\nuvicorn app.main:app --reload\n```"
+                    "# Usage\n```bash\n$ uvicorn app.main:app --reload\n"
+                    "INFO:     Uvicorn running on http://127.0.0.1:8000\n```\n"
+                    "# Testing\n```console\n$ pytest\n"
+                    "===== 1 passed in 0.01s =====\n```"
                 ),
             },
             expected={
@@ -56,6 +59,7 @@ def get_scenarios() -> list[Scenario]:
                     "required": [
                         "pip install -r requirements.txt",
                         "uvicorn app.main:app --reload",
+                        "pytest",
                     ]
                 },
             },
