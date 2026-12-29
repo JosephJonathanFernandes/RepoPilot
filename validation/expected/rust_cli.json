@@ -5,9 +5,7 @@
     ]
   },
   "frameworks": {
-    "required": [
-      "Rust/Cargo"
-    ]
+    "required": []
   },
   "manifests": {
     "required": [

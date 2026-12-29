@@ -150,7 +150,13 @@ mytool = "demo.cli:main"
         self.assertIn("go run ./cmd/tools/cli", commands)
 
     def test_maven_wrapper_and_plain_mvn(self) -> None:
-        (self.root / "pom.xml").write_text("<project></project>", encoding="utf-8")
+        (self.root / "pom.xml").write_text(
+            "<project><dependencies><dependency>"
+            "<groupId>org.springframework.boot</groupId>"
+            "<artifactId>spring-boot-starter-web</artifactId>"
+            "</dependency></dependencies></project>",
+            encoding="utf-8",
+        )
         ins = self._instructions()
         self.assertIn("mvn compile", self._commands(ins.build))
         self.assertIn("mvn test", self._commands(ins.test))
