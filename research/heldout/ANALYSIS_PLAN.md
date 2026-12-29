@@ -18,9 +18,10 @@
 
 ## 2. Comparison Design
 
-- **Systems compared:** `v0.2.0` (baseline) vs `v0.3.0-rc1` (Phase B) in deterministic mode (`repopilot_d`).
-- **LLM arms diagnosis:** In `research/results/raw/results_v0.2.0.json`, both LLM arms (`repopilot_d_llm`, `gemini_direct`) completed `0/22` because the run used `--no-llm`. Testing `repopilot_d_llm` and `gemini_direct` on dev repo `psf/black` with the local `.env` `GEMINI_API_KEY` returned `HTTP 400 API_KEY_INVALID`. Unless a valid `GEMINI_API_KEY` is provided before the held-out run, both versions will be run with `--no-llm` and zeroed-out LLM columns will be omitted from the final report and README.
-- **Execution protocol:** Both `v0.2.0` and `v0.3.0-rc1` will be run in a single session on the same 23 held-out repositories (at their pinned SHAs) and scored by the same grader.
+- **Systems compared:** `v0.2.0` (`151b216`) vs `v0.3.0-rc1` (`d7e920d`) in deterministic mode (`repopilot_d`).
+- **No LLM:** Both versions are run with `--no-llm` (deterministic static analysis only; no LLM model is invoked, no LLM temperature/prompt applies, and the optional LLM explanation feature is not evaluated in this run because the local `.env` `GEMINI_API_KEY` returned `API_KEY_INVALID`). Zeroed-out LLM columns will be omitted from the final report and README.
+- **Timeout, failures, and exclusions:** Deterministic static analysis is local and offline with no network timeout. Every repository in `research/heldout/corpus.json` is run at its pinned commit SHA. If any clone/checkout or analysis step fails, the failure is recorded in the raw JSON and counted under `Failed` (never silently dropped). Any repository excluded from the corpus requires an explicit documented reason.
+- **Execution protocol:** Both `v0.2.0` (`151b216`) and `v0.3.0-rc1` (`d7e920d`) are run in a single session on the same machine against the same 23 pinned checkouts using the current benchmark harness and grader (`main`), via two separate virtual environments.
 - **Separate tables:** Development-set (22 repos) and held-out (23 repos) results will be reported in separate tables.
 
 ## 3. Statistical Plan

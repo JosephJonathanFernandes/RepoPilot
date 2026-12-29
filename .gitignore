@@ -12,5 +12,6 @@ build/
 *.egg-info/
 .pytest_cache/
 research/benchmark_corpus/
+research/heldout_corpus/
 validation/real_repos/
 .venv/
