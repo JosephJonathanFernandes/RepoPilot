@@ -8,11 +8,18 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.9", "3.11", "3.13"]
+        exclude:
+          - os: ubuntu-latest
+            python-version: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
 
     steps:
     - uses: actions/checkout@v4
@@ -28,11 +35,13 @@ jobs:
         pip install -e ".[dev]"
 
     - name: Run linting (ruff)
+      if: matrix.python-version == '3.11'
       run: |
         ruff check repopilot tests validation research
         ruff format --check repopilot tests validation research
 
     - name: Run type checking (mypy)
+      if: matrix.python-version == '3.11'
       run: |
         mypy repopilot
 
@@ -51,9 +60,14 @@ jobs:
 
     - name: Verify wheel installation
       if: matrix.python-version == '3.11'
+      shell: bash
       run: |
         python -m venv test_env
-        source test_env/bin/activate
+        if [ -f test_env/Scripts/activate ]; then
+          source test_env/Scripts/activate
+        else
+          source test_env/bin/activate
+        fi
         python -m pip install --upgrade pip
         pip install dist/*.whl
         repopilot --version

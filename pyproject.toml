@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT License"}
 authors = [
-  {name = "Joseph", email = "joseph@example.com"}
+  {name = "Joseph", email = "josephfernandes273@gmail.com"}
 ]
 keywords = [
   "repository-analysis",
@@ -50,6 +50,11 @@ dev = [
 
 [project.scripts]
 repopilot = "repopilot.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/JosephJonathanFernandes/RepoPilot"
+Source = "https://github.com/JosephJonathanFernandes/RepoPilot"
+Issues = "https://github.com/JosephJonathanFernandes/RepoPilot/issues"
 
 [tool.setuptools]
 packages = ["repopilot"]
