@@ -2,72 +2,118 @@
 
 **A deterministic repository intelligence engine with evidence-backed LLM explanations.**
 
-RepoPilot analyzes unfamiliar codebases and tells you what the project is, how it is structured, where it starts, and how to run it. It builds a factual, inspectable chain of evidence directly from the repository's structure before ever consulting an LLM.
+RepoPilot analyzes unfamiliar codebases and tells you what the project is, how it is structured, where it starts, and how to run it. It builds a factual, inspectable chain of evidence directly from the repository's structure before ever consulting an optional LLM.
+
+> [!NOTE]
+> **Honest status (v0.3.0, deterministic mode):** On unseen repositories, entry-point and framework false-positive filtering work reliably, while run-command inference remains weak (`0/5` on non-null apps in held-out v1; `3/5` in held-out v2) and contradicted claims remain non-zero (`16` on held-out v1; `12` on held-out v2). The optional `--explain` LLM layer is not evaluated in these benchmarks.
+
+## Benchmark Snapshot (Before / After)
+
+| Dataset | Version (SHA) | Entry (non-null / known) | Run (all known / non-null) | Architecture | Framework (all known) | Contradicted |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dev (`N=22`) | `v0.2.0` (`151b216`) | 12/22 | 2/22 | 17/22 | 4/22 | 16 |
+| Dev (`N=22`) | `v0.3.0-rc1` (`d7e920d`) | 11/22 | 2/22 | 17/22 | 5/22 | 17 |
+| Held-out v1 (`N=23`) | `v0.2.0` (`151b216`) | 10/19 (10/12) | 3/19 (0/5) | 13/23 | 10/22 | 17 |
+| Held-out v1 (`N=23`) | `v0.3.0-rc1` (`d7e920d`) | 10/19 (10/12) | 3/19 (0/5) | 14/23 | 21/22* | 16 |
+| Held-out v2 (`N=20`) | `v0.3.0` (`d49a095`, post-hoc) | 10/17 (7/12) | 13/19 (3/5) | 14/20 | 17/20 | 12 |
+
+*\*Framework `10/22 -> 21/22` (`p = 0.0010`, McNemar exact) reflects removing 11 false-positive labels (`Rust/Cargo`, `Go modules`, `pytest`); non-null framework detection was `5/6` on both versions. See [Benchmark](#benchmark) below for full tables, 95% Wilson CIs, and reproduction commands.*
 
 ---
 
 ## Example Output
 
-Running RepoPilot against a FastAPI service produces a concise map of the codebase:
+Running `repopilot` against [`spring-projects/spring-petclinic`](https://github.com/spring-projects/spring-petclinic) at commit [`88e37c15`](https://github.com/spring-projects/spring-petclinic/tree/88e37c15cf6fc8490b01bc3e8e2c800cec1ac272):
 
 ```text
 RepoPilot
 ----------------------------------------
 
 PROJECT
-  Python BACKEND_API application
+  Java BACKEND_API application
+  Name: spring-petclinic
+  Version: 4.0.0-SNAPSHOT
+  License: Apache License, Version 2.0
+  Homepage: https://www.apache.org/licenses/LICENSE-2.0
+  Lines by language: Java: 4,137
+  Health signals: tests, CI (3 files), Docker
 
 HOW TO RUN
-  uvicorn app.main:app --reload
+  ./mvnw spring-boot:run
   Confidence: HIGH
 
-INSTALL
-  python -m venv venv
-  Confidence: HIGH
+BUILD
+  ./mvnw compile
+  Confidence: MEDIUM
 
 TEST
-  python -m unittest discover
-  Confidence: LOW
+  ./mvnw test
+  Confidence: MEDIUM
 
 ENTRY POINTS
 
-  MEDIUM app/main.py
-         Conventional Python entry-point filename (main.py)
+  HIGH   src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java
+         Java file containing public static void main()
 
 ARCHITECTURE
   BACKEND_API (HIGH)
 
 KEY COMPONENTS
-  app/models/
-  app/routes/
-  app/services/
+  src/
+  Supporting directories: .github/, src/test/
 
 DEPENDENCIES
-  fastapi
-  uvicorn
+  com.github.ben-manes.caffeine:caffeine
+  com.h2database:h2
+  com.mysql:mysql-connector-j
+  com.puppycrawl.tools:checkstyle
+  io.spring.nohttp:nohttp-checkstyle
+  jakarta.xml.bind:jakarta.xml.bind-api
+  javax.cache:cache-api
+  org.postgresql:postgresql
+  org.springframework.boot:spring-boot-devtools
+  org.springframework.boot:spring-boot-starter-actuator
+  org.springframework.boot:spring-boot-starter-cache
+  org.springframework.boot:spring-boot-starter-data-jpa
+  org.springframework.boot:spring-boot-starter-thymeleaf
+  org.springframework.boot:spring-boot-starter-validation
+  org.springframework.boot:spring-boot-starter-webmvc
+  org.webjars.npm:bootstrap
+  org.webjars.npm:font-awesome
+  org.webjars:webjars-locator-lite
+  Dev/optional: org.springframework.boot:spring-boot-docker-compose, ...
 
 EVIDENCE
   README.md
-  app/main.py
-  app/models/
-  app/routes/
-  app/services/
-  requirements.txt
+  docker-compose.yml
+  pom.xml
+  src/
+  src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java
 ```
 
 ## Why RepoPilot?
 
-Most "AI repository tools" simply feed raw files into an LLM and hope for the best. That approach is prone to hallucination, easily confused by boilerplate, and hard to debug.
+Most AI repository tools feed raw files into an LLM without a structured static inventory, making it hard to inspect where a claim came from.
 
-RepoPilot takes a different approach:
+RepoPilot takes a deterministic-first approach:
 
-1. **Deterministic first**: A static-analysis engine builds a factual inventory of the repository with no guessing.
-2. **Evidence-backed**: Every conclusion (for example, "this is a FastAPI app") is tied to observable evidence (for example, `requirements.txt` lists `fastapi`).
-3. **Optional LLM**: Only after the deterministic facts are gathered can an optional LLM explain *why* the repository is structured the way it is. **The LLM is an explanatory layer, not the authority.**
+1. **Deterministic first**: A static-analysis engine builds an inventory of the repository without executing repository code.
+2. **Evidence-backed**: Findings cite observable files, manifests, or code tokens from the scan.
+3. **Optional LLM**: An optional `--explain` layer (not evaluated in the deterministic benchmarks above) can summarize the deterministic inventory using Gemini. **The deterministic inventory is the primary output, not LLM commentary.**
 
 ## Installation
 
 Requires Python 3.9 or newer.
+
+### From PyPI / `pipx`
+
+The PyPI distribution is `repopilot-engine` (which installs the `repopilot` CLI command):
+
+```bash
+pipx install repopilot-engine
+# or with pip:
+pip install repopilot-engine
+```
 
 ### From source (development)
 
@@ -268,14 +314,52 @@ mypy repopilot
 
 Synthetic validation writes reports to `validation/results/latest.json` and `validation/results/latest.md`.
 
-Live evaluations against real GitHub repositories are kept in a separate, manual research workflow to prevent CI brittleness:
+Live evaluations against real GitHub repositories are kept in a separate, manual research workflow to prevent CI brittleness.
+
+## Benchmark
+
+All benchmarks below were run in deterministic mode (`--no-llm`) on pinned repository commits on 2026-12-29. The optional `--explain` LLM layer was not evaluated.
+
+### Development Set (`N = 22`, `research/corpus.json`)
+
+| Version | Entry | Run | Architecture | Framework | Supported | Unsupported | Contradicted | Abstained | Unverifiable | EAA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `v0.2.0` (`151b216`) | 12/22 | 2/22 | 17/22 | 4/22 | 26 | 5 | 16 | 8 | 11 | 8/17 (47.1%) |
+| `v0.3.0-rc1` (`d7e920d`) | 11/22 | 2/22 | 17/22 | 5/22 | 25 | 5 | 17 | 8 | 11 | 7/17 (41.2%) |
+
+### Held-Out Set v1 (`N = 23`, `research/heldout/`, frozen before Phase B)
+
+`unknown` ground-truth fields are excluded from denominators; abstentions (`None` on known non-null targets) are scored separately from contradicted claims.
+
+| Field | Subset | `v0.2.0` (`151b216`) | `v0.3.0-rc1` (`d7e920d`) | McNemar Exact `p` |
+| --- | --- | --- | --- | --- |
+| **Entry point** | All known (`null == null` incl.) | 14/19 = 73.7% `[51.2%, 88.2%]` | 14/19 = 73.7% `[51.2%, 88.2%]` | 1.0000 |
+| **Run command** | All known (`null == null` incl.) | 3/19 = 15.8% `[5.5%, 37.6%]` | 3/19 = 15.8% `[5.5%, 37.6%]` | 1.0000 |
+| **Run command** | Known non-null only | 0/5 = 0.0% `[0.0%, 43.4%]` | 0/5 = 0.0% `[0.0%, 43.4%]` | 1.0000 |
+| **Architecture** | All known | 13/23 = 56.5% `[36.8%, 74.4%]` | 14/23 = 60.9% `[40.8%, 77.8%]` | 1.0000 |
+| **Framework** | All known (`null == null` incl.) | 10/22 = 45.5% `[26.9%, 65.3%]` | 21/22 = 95.5% `[78.2%, 99.2%]` | **0.0010** |
+| **Framework** | Known non-null only | 5/6 = 83.3% `[43.6%, 97.0%]` | 5/6 = 83.3% `[43.6%, 97.0%]` | 1.0000 |
+
+### Held-Out Set v2 (`N = 20`, `research/heldout_v2/`, frozen before post-hoc fixes)
+
+| Field | Subset | `v0.3.0-rc1` (`d7e920d`) | Post-hoc (`d49a095`) | McNemar Exact `p` |
+| --- | --- | --- | --- | --- |
+| **Entry point** | All known (`null == null` incl.) | 10/17 = 58.8% `[36.0%, 78.4%]` | 10/17 = 58.8% `[36.0%, 78.4%]` | 1.0000 |
+| **Run command** | All known (`null == null` incl.) | 13/19 = 68.4% `[46.0%, 84.6%]` | 13/19 = 68.4% `[46.0%, 84.6%]` | 1.0000 |
+| **Run command** | Known non-null only | 3/5 = 60.0% `[23.1%, 88.2%]` | 3/5 = 60.0% `[23.1%, 88.2%]` | 1.0000 |
+| **Architecture** | All known | 14/20 = 70.0% `[48.1%, 85.5%]` | 14/20 = 70.0% `[48.1%, 85.5%]` | 1.0000 |
+| **Framework** | All known (`null == null` incl.) | 17/20 = 85.0% `[64.0%, 94.8%]` | 17/20 = 85.0% `[64.0%, 94.8%]` | 1.0000 |
+
+### Reproduce
 
 ```bash
-# Run the deterministic benchmark without LLM calls (e.g. first two corpus entries)
-python -m research.benchmark_runner --no-llm --limit 2 --output research/results/raw/results.json
+# Development set
+python -m research.benchmark_runner --no-llm --output research/results/raw/results_v0.3.0.json
+python -m research.scripts.analyze_results --input research/results/raw/results_v0.3.0.json
 
-# Summarize benchmark results
-python -m research.scripts.analyze_results --input research/results/raw/results.json
+# Held-out sets (requires cloning pinned SHAs from corpus.json)
+python -m research.benchmark_runner --no-llm --corpus research/heldout/corpus.json --ground-truth research/heldout/ground_truth.json --output research/heldout/results_v0.3.0.json
+python -m research.benchmark_runner --no-llm --corpus research/heldout_v2/corpus.json --ground-truth research/heldout_v2/ground_truth.json --output research/heldout_v2/results_v0.3.0.json
 ```
 
 ## Project Structure
