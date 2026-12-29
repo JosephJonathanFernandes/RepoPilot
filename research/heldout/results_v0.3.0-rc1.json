@@ -478,8 +478,8 @@
       "repository": "serde-rs/serde",
       "language": "Rust",
       "entry_point": {
-        "answer": null,
-        "evidence": null
+        "answer": "serde/src/lib.rs",
+        "evidence": "serde/src/lib.rs"
       },
       "install_command": "unknown",
       "test_command": "cargo test",
@@ -566,8 +566,8 @@
       "repository": "actix/actix-web",
       "language": "Rust",
       "entry_point": {
-        "answer": null,
-        "evidence": null
+        "answer": "actix-web/src/lib.rs",
+        "evidence": "actix-web/src/lib.rs"
       },
       "install_command": "unknown",
       "test_command": "cargo test",
