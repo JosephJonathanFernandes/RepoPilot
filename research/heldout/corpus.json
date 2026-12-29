@@ -1,0 +1,82 @@
+[
+  {
+    "owner_name": "encode/httpx",
+    "local_path": "research/heldout_corpus/httpx",
+    "sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
+  },
+  {
+    "owner_name": "pydantic/pydantic",
+    "local_path": "research/heldout_corpus/pydantic",
+    "sha": "9b7d695f1a77d838387f71b3051546bc5a7b918e"
+  },
+  {
+    "owner_name": "pytest-dev/pytest",
+    "local_path": "research/heldout_corpus/pytest",
+    "sha": "4d8466c895b2fb71976c5b3c263d0bdc64fdb3e2"
+  },
+  {
+    "owner_name": "pallets/jinja",
+    "local_path": "research/heldout_corpus/jinja",
+    "sha": "b09c8735acaa4c2672efd24a254c417c161c0ded"
+  },
+  {
+    "owner_name": "axios/axios",
+    "local_path": "research/heldout_corpus/axios",
+    "sha": "e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787"
+  },
+  {
+    "owner_name": "fastify/fastify",
+    "local_path": "research/heldout_corpus/fastify",
+    "sha": "cacaf30e2d2b7e476baa06760ccf9aea4cd1d49a"
+  },
+  {
+    "owner_name": "vitejs/vite",
+    "local_path": "research/heldout_corpus/vite",
+    "sha": "744c1c3c6a98234674b51a081467c4c17e16337f"
+  },
+  {
+    "owner_name": "colinhacks/zod",
+    "local_path": "research/heldout_corpus/zod",
+    "sha": "109e24c5ee87fd7a5f9b4244d3839a558e13a989"
+  },
+  {
+    "owner_name": "gorilla/mux",
+    "local_path": "research/heldout_corpus/mux",
+    "sha": "9e83a34d4d2c4f6737522915685d2219f5446348"
+  },
+  {
+    "owner_name": "cli/cli",
+    "local_path": "research/heldout_corpus/cli",
+    "sha": "19a8e684264c8e5c7e89949c0363c4b9b86fbf06"
+  },
+  {
+    "owner_name": "labstack/echo",
+    "local_path": "research/heldout_corpus/echo",
+    "sha": "207d69645f7c30977d507021d4cf68d604fdaca1"
+  },
+  {
+    "owner_name": "serde-rs/serde",
+    "local_path": "research/heldout_corpus/serde",
+    "sha": "8efca92505350244fc238dedb719d9d28b00bb21"
+  },
+  {
+    "owner_name": "BurntSushi/ripgrep",
+    "local_path": "research/heldout_corpus/ripgrep",
+    "sha": "496a9db8afade4e21334133af92fabff15f7cf4e"
+  },
+  {
+    "owner_name": "actix/actix-web",
+    "local_path": "research/heldout_corpus/actix-web",
+    "sha": "4c006288a2a93aaf7f48d11b87219e5100519ad0"
+  },
+  {
+    "owner_name": "google/gson",
+    "local_path": "research/heldout_corpus/gson",
+    "sha": "e44a74aa314719656369f5f6773fe0d358f8a8cd"
+  },
+  {
+    "owner_name": "apache/commons-lang",
+    "local_path": "research/heldout_corpus/commons-lang",
+    "sha": "a65f71e7c533d831d9c9e45976695e4c3570df3f"
+  }
+]

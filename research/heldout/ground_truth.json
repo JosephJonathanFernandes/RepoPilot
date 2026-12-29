@@ -1,0 +1,280 @@
+[
+  {
+    "repository": "encode/httpx",
+    "language": "Python",
+    "entry_point": {
+      "answer": "httpx/__init__.py",
+      "evidence": "pyproject.toml"
+    },
+    "install_command": "pip install httpx",
+    "test_command": "pytest",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": [
+      "certifi",
+      "httpcore",
+      "anyio",
+      "idna"
+    ]
+  },
+  {
+    "repository": "pydantic/pydantic",
+    "language": "Python",
+    "entry_point": {
+      "answer": "pydantic/__init__.py",
+      "evidence": "pydantic/__init__.py"
+    },
+    "install_command": "pip install -U pydantic",
+    "test_command": "pytest",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": [
+      "typing-extensions",
+      "annotated-types",
+      "pydantic-core",
+      "typing-inspection"
+    ]
+  },
+  {
+    "repository": "pytest-dev/pytest",
+    "language": "Python",
+    "entry_point": {
+      "answer": "unknown",
+      "evidence": "pyproject.toml"
+    },
+    "install_command": "unknown",
+    "test_command": "pytest",
+    "run_command": "pytest",
+    "framework": null,
+    "architecture": "CLI / Script",
+    "runtime_dependencies": [
+      "colorama",
+      "exceptiongroup",
+      "iniconfig",
+      "packaging",
+      "pluggy",
+      "pygments",
+      "tomli"
+    ]
+  },
+  {
+    "repository": "pallets/jinja",
+    "language": "Python",
+    "entry_point": {
+      "answer": "src/jinja2/__init__.py",
+      "evidence": "pyproject.toml"
+    },
+    "install_command": "unknown",
+    "test_command": "pytest",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": [
+      "MarkupSafe"
+    ]
+  },
+  {
+    "repository": "axios/axios",
+    "language": "JavaScript/TypeScript",
+    "entry_point": {
+      "answer": "index.js",
+      "evidence": "package.json"
+    },
+    "install_command": "npm install",
+    "test_command": "npm test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": [
+      "follow-redirects",
+      "form-data",
+      "https-proxy-agent"
+    ]
+  },
+  {
+    "repository": "fastify/fastify",
+    "language": "JavaScript",
+    "entry_point": {
+      "answer": "fastify.js",
+      "evidence": "package.json"
+    },
+    "install_command": "npm install",
+    "test_command": "npm test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": [
+      "@fastify/ajv-compiler",
+      "@fastify/error",
+      "@fastify/fast-json-stringify-compiler",
+      "@fastify/proxy-addr",
+      "abstract-logging",
+      "avvio",
+      "fast-json-stringify",
+      "find-my-way",
+      "light-my-request",
+      "pino",
+      "process-warning",
+      "rfdc",
+      "secure-json-parse",
+      "semver",
+      "toad-cache"
+    ]
+  },
+  {
+    "repository": "vitejs/vite",
+    "language": "TypeScript",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "pnpm install",
+    "test_command": "pnpm test-unit && pnpm test-e2e",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Monorepo",
+    "runtime_dependencies": []
+  },
+  {
+    "repository": "colinhacks/zod",
+    "language": "TypeScript",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "unknown",
+    "test_command": "npm test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Monorepo",
+    "runtime_dependencies": []
+  },
+  {
+    "repository": "gorilla/mux",
+    "language": "Go",
+    "entry_point": {
+      "answer": "mux.go",
+      "evidence": "mux.go"
+    },
+    "install_command": "go get -u github.com/gorilla/mux",
+    "test_command": "go test ./...",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": []
+  },
+  {
+    "repository": "cli/cli",
+    "language": "Go",
+    "entry_point": {
+      "answer": "unknown",
+      "evidence": "cmd/gh"
+    },
+    "install_command": "unknown",
+    "test_command": "go test ./...",
+    "run_command": "unknown",
+    "framework": "Cobra",
+    "architecture": "CLI / Script",
+    "runtime_dependencies": "unknown"
+  },
+  {
+    "repository": "labstack/echo",
+    "language": "Go",
+    "entry_point": {
+      "answer": "echo.go",
+      "evidence": "echo.go"
+    },
+    "install_command": "unknown",
+    "test_command": "go test ./...",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": [
+      "github.com/stretchr/testify",
+      "golang.org/x/net",
+      "golang.org/x/time"
+    ]
+  },
+  {
+    "repository": "serde-rs/serde",
+    "language": "Rust",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "unknown",
+    "test_command": "cargo test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Monorepo",
+    "runtime_dependencies": []
+  },
+  {
+    "repository": "BurntSushi/ripgrep",
+    "language": "Rust",
+    "entry_point": {
+      "answer": "crates/core/main.rs",
+      "evidence": "Cargo.toml"
+    },
+    "install_command": "unknown",
+    "test_command": "cargo test",
+    "run_command": "cargo run",
+    "framework": null,
+    "architecture": "CLI / Script",
+    "runtime_dependencies": [
+      "anyhow",
+      "bstr",
+      "grep",
+      "ignore",
+      "lexopt",
+      "log",
+      "serde_json",
+      "termcolor",
+      "textwrap"
+    ]
+  },
+  {
+    "repository": "actix/actix-web",
+    "language": "Rust",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "unknown",
+    "test_command": "cargo test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Monorepo",
+    "runtime_dependencies": []
+  },
+  {
+    "repository": "google/gson",
+    "language": "Java",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "unknown",
+    "test_command": "mvn test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": []
+  },
+  {
+    "repository": "apache/commons-lang",
+    "language": "Java",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "unknown",
+    "test_command": "mvn test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library",
+    "runtime_dependencies": []
+  }
+]
