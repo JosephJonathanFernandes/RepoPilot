@@ -1,0 +1,102 @@
+[
+  {
+    "owner_name": "encode/uvicorn",
+    "local_path": "research/heldout_v2_corpus/uvicorn",
+    "sha": "2a9369d442e16d565f51f70d3520dfd7cfcbc87b"
+  },
+  {
+    "owner_name": "aio-libs/aiohttp",
+    "local_path": "research/heldout_v2_corpus/aiohttp",
+    "sha": "740ddd53aee63d60461f283b81ecb309fb988937"
+  },
+  {
+    "owner_name": "pallets/werkzeug",
+    "local_path": "research/heldout_v2_corpus/werkzeug",
+    "sha": "8c997aa1b7b7ebdf837be46896f26e1ac5d57ef9"
+  },
+  {
+    "owner_name": "yt-dlp/yt-dlp",
+    "local_path": "research/heldout_v2_corpus/yt-dlp",
+    "sha": "526601c4a3910b18638c9def33cb677dfa901317"
+  },
+  {
+    "owner_name": "Textualize/textual",
+    "local_path": "research/heldout_v2_corpus/textual",
+    "sha": "f69e7d783f28bea326823a6a8d03ac7c2f4e6a18"
+  },
+  {
+    "owner_name": "lodash/lodash",
+    "local_path": "research/heldout_v2_corpus/lodash",
+    "sha": "2b5e6f7399a7b48005140b5d5c6bc6c0e62919a8"
+  },
+  {
+    "owner_name": "koajs/koa",
+    "local_path": "research/heldout_v2_corpus/koa",
+    "sha": "9b54e65a98baee24d52a6c3b59b672b0b5f28504"
+  },
+  {
+    "owner_name": "pmndrs/zustand",
+    "local_path": "research/heldout_v2_corpus/zustand",
+    "sha": "6fd8b3920fcfeab8d3b977db40e548ff66e5264b"
+  },
+  {
+    "owner_name": "honojs/hono",
+    "local_path": "research/heldout_v2_corpus/hono",
+    "sha": "e5918fd32b515eae9fdc6660b2213e301ff51aaf"
+  },
+  {
+    "owner_name": "excalidraw/excalidraw",
+    "local_path": "research/heldout_v2_corpus/excalidraw",
+    "sha": "65d0ecd9010eb5aaba3e504ca7c5bf851e36489e"
+  },
+  {
+    "owner_name": "gofiber/fiber",
+    "local_path": "research/heldout_v2_corpus/fiber",
+    "sha": "b0df419faa7ce49a0efb9168efba988accda7ffa"
+  },
+  {
+    "owner_name": "jesseduffield/lazygit",
+    "local_path": "research/heldout_v2_corpus/lazygit",
+    "sha": "83fcbc5b0beba0f04a6525faa8f06b3d93f67ea2"
+  },
+  {
+    "owner_name": "caddyserver/caddy",
+    "local_path": "research/heldout_v2_corpus/caddy",
+    "sha": "4c0e855641b1dfec534fbeb598c303a220b3a25f"
+  },
+  {
+    "owner_name": "stretchr/testify",
+    "local_path": "research/heldout_v2_corpus/testify",
+    "sha": "87a7b9d57689f6579db2da795ab8deeab29cb724"
+  },
+  {
+    "owner_name": "sharkdp/bat",
+    "local_path": "research/heldout_v2_corpus/bat",
+    "sha": "902b7eb37fd4b14d9820d7aa46dceb53f447d419"
+  },
+  {
+    "owner_name": "dtolnay/anyhow",
+    "local_path": "research/heldout_v2_corpus/anyhow",
+    "sha": "cc48547d550d5af399e0eab1a09e4f302ed86f5e"
+  },
+  {
+    "owner_name": "clap-rs/clap",
+    "local_path": "research/heldout_v2_corpus/clap",
+    "sha": "275db34ea9ac56b0f07bba784ab77a535bb492cc"
+  },
+  {
+    "owner_name": "FasterXML/jackson-core",
+    "local_path": "research/heldout_v2_corpus/jackson-core",
+    "sha": "55f7daf20c7be409079d014f5daa34e0ce9811a6"
+  },
+  {
+    "owner_name": "square/retrofit",
+    "local_path": "research/heldout_v2_corpus/retrofit",
+    "sha": "15c73375c1bd118fcb8ddab24b77c95585b13269"
+  },
+  {
+    "owner_name": "perwendel/spark",
+    "local_path": "research/heldout_v2_corpus/spark",
+    "sha": "1973e402f5d4c1442ad34a1d38ed0758079f7773"
+  }
+]

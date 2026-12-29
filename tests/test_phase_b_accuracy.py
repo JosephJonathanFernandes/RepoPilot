@@ -203,3 +203,42 @@ def test_app_run_commands_not_suppressed_by_library_abstention(tmp_path: Path) -
     (compose_dir / "compose.yml").write_text("services:\n  web:\n    build: .\n", encoding="utf-8")
     _, _, _, runs, _ = _analyze_repo(compose_dir)
     assert any(r.command == "docker compose up" for r in runs.run)
+
+
+def test_posthoc_run_and_entrypoint_fixes(tmp_path: Path) -> None:
+    """Post-hoc general rules: Cargo single [[bin]], pkg/main.py vs __init__.py, README noise."""
+    # Cargo single [[bin]] with custom path emits 'cargo run'
+    rust_dir = tmp_path / "rust_bin"
+    (rust_dir / "crates" / "core").mkdir(parents=True)
+    (rust_dir / "Cargo.toml").write_text(
+        '[package]\nname = "demo"\nversion = "0.1.0"\n'
+        '[[bin]]\nname = "rg"\npath = "crates/core/main.rs"\n',
+        encoding="utf-8",
+    )
+    (rust_dir / "crates" / "core" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+    _, _, _, runs, _ = _analyze_repo(rust_dir)
+    assert runs.run and runs.run[0].command == "cargo run"
+
+    # Library with pkg/__init__.py + pkg/main.py prefers __init__.py and abstains on run
+    py_lib = tmp_path / "py_lib"
+    (py_lib / "mylib").mkdir(parents=True)
+    (py_lib / "pyproject.toml").write_text('[project]\nname = "mylib"\n', encoding="utf-8")
+    (py_lib / "mylib" / "__init__.py").write_text("x = 1\n", encoding="utf-8")
+    (py_lib / "mylib" / "main.py").write_text("class Base: pass\n", encoding="utf-8")
+    _, _, eps, runs, _ = _analyze_repo(py_lib)
+    assert eps[0].path == "mylib/__init__.py"
+    assert runs.run == []
+
+    # README Run block with 'pnpm install' does not outrank package.json 'dev'
+    next_dir = tmp_path / "next_readme"
+    next_dir.mkdir()
+    (next_dir / "pnpm-lock.yaml").write_text("lockfileVersion: '9.0'\n", encoding="utf-8")
+    (next_dir / "README.md").write_text(
+        "# App\n## Run\n```bash\npnpm install\n```\n", encoding="utf-8"
+    )
+    (next_dir / "package.json").write_text(
+        '{"dependencies": {"next": "15.0.0"}, "scripts": {"dev": "next dev"}}',
+        encoding="utf-8",
+    )
+    _, _, _, runs, _ = _analyze_repo(next_dir)
+    assert runs.run and runs.run[0].command == "pnpm run dev"

@@ -96,6 +96,7 @@ CLI_ENTRY_TYPES = (
 )
 RUNNABLE_BACKEND_FRAMEWORKS = {
     "Spring Boot",
+    "Django",
     "Gin",
     "Echo",
     "Fiber",

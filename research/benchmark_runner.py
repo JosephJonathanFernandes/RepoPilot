@@ -182,8 +182,6 @@ def format_rp_d_output(pack: dict[str, Any]) -> dict[str, Any]:
     run_instructions = pack.get("run_instructions", {})
     if run_instructions.get("run"):
         run_command = run_instructions["run"][0]["command"]
-    elif run_instructions.get("build"):
-        run_command = run_instructions["build"][0]["command"]
 
     frameworks = pack.get("facts", {}).get("frameworks", [])
     framework = frameworks[0] if frameworks else None

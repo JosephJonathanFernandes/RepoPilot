@@ -1,0 +1,222 @@
+[
+  {
+    "repository": "encode/uvicorn",
+    "language": "Python",
+    "entry_point": {
+      "answer": "uvicorn/__init__.py",
+      "evidence": "uvicorn/__init__.py"
+    },
+    "run_command": "uvicorn",
+    "framework": null,
+    "architecture": "CLI / Script"
+  },
+  {
+    "repository": "aio-libs/aiohttp",
+    "language": "Python",
+    "entry_point": {
+      "answer": "aiohttp/__init__.py",
+      "evidence": "aiohttp/__init__.py"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "pallets/werkzeug",
+    "language": "Python",
+    "entry_point": {
+      "answer": "src/werkzeug/__init__.py",
+      "evidence": "src/werkzeug/__init__.py"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "yt-dlp/yt-dlp",
+    "language": "Python",
+    "entry_point": {
+      "answer": "yt_dlp/__main__.py",
+      "evidence": "pyproject.toml"
+    },
+    "run_command": "yt-dlp",
+    "framework": null,
+    "architecture": "CLI / Script"
+  },
+  {
+    "repository": "Textualize/textual",
+    "language": "Python",
+    "entry_point": {
+      "answer": "unknown",
+      "evidence": "pyproject.toml"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "lodash/lodash",
+    "language": "JavaScript",
+    "entry_point": {
+      "answer": "lodash.js",
+      "evidence": "package.json"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "koajs/koa",
+    "language": "JavaScript",
+    "entry_point": {
+      "answer": "lib/application.js",
+      "evidence": "package.json"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "pmndrs/zustand",
+    "language": "TypeScript",
+    "entry_point": {
+      "answer": "unknown",
+      "evidence": "package.json"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "honojs/hono",
+    "language": "TypeScript",
+    "entry_point": {
+      "answer": "src/index.ts",
+      "evidence": "package.json"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "excalidraw/excalidraw",
+    "language": "TypeScript",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "run_command": "unknown",
+    "framework": "React",
+    "architecture": "Monorepo"
+  },
+  {
+    "repository": "gofiber/fiber",
+    "language": "Go",
+    "entry_point": {
+      "answer": "app.go",
+      "evidence": "app.go"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "jesseduffield/lazygit",
+    "language": "Go",
+    "entry_point": {
+      "answer": "main.go",
+      "evidence": "main.go"
+    },
+    "run_command": "go run .",
+    "framework": null,
+    "architecture": "CLI / Script"
+  },
+  {
+    "repository": "caddyserver/caddy",
+    "language": "Go",
+    "entry_point": {
+      "answer": "cmd/caddy/main.go",
+      "evidence": "cmd/caddy/main.go"
+    },
+    "run_command": "go run ./cmd/caddy",
+    "framework": null,
+    "architecture": "CLI / Script"
+  },
+  {
+    "repository": "stretchr/testify",
+    "language": "Go",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "sharkdp/bat",
+    "language": "Rust",
+    "entry_point": {
+      "answer": "src/bin/bat/main.rs",
+      "evidence": "Cargo.toml"
+    },
+    "run_command": "cargo run",
+    "framework": null,
+    "architecture": "CLI / Script"
+  },
+  {
+    "repository": "dtolnay/anyhow",
+    "language": "Rust",
+    "entry_point": {
+      "answer": "src/lib.rs",
+      "evidence": "src/lib.rs"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "clap-rs/clap",
+    "language": "Rust",
+    "entry_point": {
+      "answer": "unknown",
+      "evidence": "Cargo.toml"
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Monorepo"
+  },
+  {
+    "repository": "FasterXML/jackson-core",
+    "language": "Java",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  },
+  {
+    "repository": "square/retrofit",
+    "language": "Java",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Monorepo"
+  },
+  {
+    "repository": "perwendel/spark",
+    "language": "Java",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "run_command": null,
+    "framework": null,
+    "architecture": "Library"
+  }
+]

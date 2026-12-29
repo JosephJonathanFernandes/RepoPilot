@@ -125,6 +125,19 @@ def _looks_like_command(command: str) -> bool:
     return not (" " in command and _SENTENCE_END_RE.search(command))
 
 
+_NON_RUN_PREFIXES = (
+    "git clone ",
+    "cd ",
+    "mkdir ",
+    "pip install ",
+    "npm install",
+    "pnpm install",
+    "yarn install",
+    "mvn clean ",
+    "mvn test",
+)
+
+
 def _record_readme_command(commands: dict[str, list[str]], category: str, stripped: str) -> None:
     if not stripped or stripped.startswith("#"):
         return
@@ -134,6 +147,8 @@ def _record_readme_command(commands: dict[str, list[str]], category: str, stripp
     if not command or command in _LONE_PROMPTS:
         return
     if command.startswith(("git clone ", "cd ")):
+        return
+    if category == "run" and command.startswith(_NON_RUN_PREFIXES):
         return
     if _is_env_assignment(command):
         return
@@ -341,7 +356,9 @@ def detect_run_instructions(
                         cat = test
                     elif "build" in script_name:
                         cat = build
-                    elif "dev" in script_name or "start" in script_name:
+                    elif script_name in ("start", "dev", "serve") or script_name.startswith(
+                        ("start:", "dev:", "serve:")
+                    ):
                         cat = run
                     else:
                         continue
@@ -536,53 +553,59 @@ def detect_run_instructions(
     if "Cargo.toml" in root_files:
         add(build, "cargo build", "Build Rust project", "HIGH", "Cargo.toml")
         add(test, "cargo test", "Run Rust tests", "HIGH", "Cargo.toml")
-        rust_eps = [ep for ep in entrypoints if ep.type == "rust_main"]
-        for ep in rust_eps:
-            if ep.path == "src/main.rs":
-                add(
-                    run,
-                    "cargo run",
-                    "Run Rust binary",
-                    "MEDIUM",
-                    f"rust_main entry point {ep.path}",
-                )
-            elif ep.path.startswith("src/bin/") and ep.path.endswith(".rs"):
-                rest = ep.path[len("src/bin/") : -len(".rs")]
-                bin_name = rest.split("/")[0]
-                add(
-                    run,
-                    f"cargo run --bin {bin_name}",
-                    "Run Rust binary",
-                    "MEDIUM",
-                    f"rust_main entry point {ep.path}",
-                )
-            elif ep.path.endswith("/src/main.rs"):
-                bin_name = ep.path.split("/")[-3]
-                add(
-                    run,
-                    f"cargo run --bin {bin_name}",
-                    "Run Rust binary",
-                    "MEDIUM",
-                    f"rust_main entry point {ep.path}",
-                )
-            elif ep.path.endswith("/main.rs"):
-                bin_name = ep.path.split("/")[-2]
-                add(
-                    run,
-                    f"cargo run --bin {bin_name}",
-                    "Run Rust binary",
-                    "MEDIUM",
-                    f"rust_main entry point {ep.path}",
-                )
-            else:
-                bin_name = ep.path.split("/")[-1].removesuffix(".rs")
-                add(
-                    run,
-                    f"cargo run --bin {bin_name}",
-                    "Run Rust binary",
-                    "MEDIUM",
-                    f"rust_main entry point {ep.path}",
-                )
+        cargo_data = load_toml(root / "Cargo.toml") or {}
+        cargo_raw_bins = cargo_data.get("bin")
+        cargo_bins: list[object] = cargo_raw_bins if isinstance(cargo_raw_bins, list) else []
+        if len(cargo_bins) == 1:
+            add(run, "cargo run", "Run Rust binary", "MEDIUM", "Cargo.toml [[bin]]")
+        else:
+            rust_eps = [ep for ep in entrypoints if ep.type == "rust_main"]
+            for ep in rust_eps:
+                if ep.path == "src/main.rs":
+                    add(
+                        run,
+                        "cargo run",
+                        "Run Rust binary",
+                        "MEDIUM",
+                        f"rust_main entry point {ep.path}",
+                    )
+                elif ep.path.startswith("src/bin/") and ep.path.endswith(".rs"):
+                    rest = ep.path[len("src/bin/") : -len(".rs")]
+                    bin_name = rest.split("/")[0]
+                    add(
+                        run,
+                        f"cargo run --bin {bin_name}",
+                        "Run Rust binary",
+                        "MEDIUM",
+                        f"rust_main entry point {ep.path}",
+                    )
+                elif ep.path.endswith("/src/main.rs"):
+                    bin_name = ep.path.split("/")[-3]
+                    add(
+                        run,
+                        f"cargo run --bin {bin_name}",
+                        "Run Rust binary",
+                        "MEDIUM",
+                        f"rust_main entry point {ep.path}",
+                    )
+                elif ep.path.endswith("/main.rs"):
+                    bin_name = ep.path.split("/")[-2]
+                    add(
+                        run,
+                        f"cargo run --bin {bin_name}",
+                        "Run Rust binary",
+                        "MEDIUM",
+                        f"rust_main entry point {ep.path}",
+                    )
+                else:
+                    bin_name = ep.path.split("/")[-1].removesuffix(".rs")
+                    add(
+                        run,
+                        f"cargo run --bin {bin_name}",
+                        "Run Rust binary",
+                        "MEDIUM",
+                        f"rust_main entry point {ep.path}",
+                    )
 
     # --- 7. Maven ---
     if "pom.xml" in root_files:
