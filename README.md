@@ -72,7 +72,7 @@ Requires Python 3.9 or newer.
 ### From source (development)
 
 ```bash
-git clone https://github.com/yourusername/RepoPilot.git
+git clone https://github.com/JosephJonathanFernandes/RepoPilot.git
 cd RepoPilot
 python -m venv .venv
 # Linux/macOS:
@@ -86,12 +86,6 @@ For a regular non-editable install:
 
 ```bash
 pip install .
-```
-
-### From PyPI (once published)
-
-```bash
-pip install repopilot
 ```
 
 ### Environment setup
