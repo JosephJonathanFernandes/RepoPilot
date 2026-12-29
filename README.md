@@ -5,7 +5,13 @@
 RepoPilot analyzes unfamiliar codebases and tells you what the project is, how it is structured, where it starts, and how to run it. It builds a factual, inspectable chain of evidence directly from the repository's structure before ever consulting an optional LLM.
 
 > [!NOTE]
-> **Honest status (v0.3.0, deterministic mode):** On unseen repositories, entry-point and framework false-positive filtering work reliably, while run-command inference remains weak (`0/5` on non-null apps in held-out v1; `3/5` in held-out v2) and contradicted claims remain non-zero (`16` on held-out v1; `12` on held-out v2). The optional `--explain` LLM layer is not evaluated in these benchmarks.
+> **Honest status (v0.3.0, deterministic mode):** On unseen repositories, entry-point and framework false-positive filtering work reliably, while run-command inference remains weak (`0/5` on non-null apps in held-out v1; `3/5` in held-out v2) and contradicted claims remain non-zero (`16` on held-out v1; `12` on held-out v2).
+
+## Demo
+
+30-second terminal recording running `repopilot` on `spring-projects/spring-petclinic` (`88e37c15`), showing detected run instructions, entry points, runtime vs dev dependencies, and evidence lines:
+
+[Watch 30s terminal demo (MP4)](assets/demo.mp4)
 
 ## Benchmark Snapshot (Before / After)
 
@@ -326,6 +332,16 @@ All benchmarks below were run in deterministic mode (`--no-llm`) on pinned repos
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `v0.2.0` (`151b216`) | 12/22 | 2/22 | 17/22 | 4/22 | 26 | 5 | 16 | 8 | 11 | 8/17 (47.1%) |
 | `v0.3.0-rc1` (`d7e920d`) | 11/22 | 2/22 | 17/22 | 5/22 | 25 | 5 | 17 | 8 | 11 | 7/17 (41.2%) |
+
+### Development Set — Deterministic vs LLM Arms (`N = 22`, `gemini-2.5-flash`, `2026-12-29`)
+
+Note: LLM arms are non-deterministic (`temperature = 0.2` in `repopilot/llm.py`); `repopilot_d_llm` failed on 1/22 repositories (`11/21` denominators).
+
+| System | Completed | Entry | Run | Architecture | Framework | Supported | Contradicted | Abstained | EAA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `repopilot_d` | 22/22 | 11/22 | 2/22 | 17/22 | 5/22 | 25 | 17 | 14 | 7/17 (41.2%) |
+| `repopilot_d_llm` | 21/22 | 11/21 | 3/21 | 14/21 | 4/21 | 23 | 17 | 5 | 8/16 (50.0%) |
+| `gemini_direct` | 22/22 | 11/22 | 3/22 | 19/22 | 3/22 | 27 | 13 | 6 | 8/16 (50.0%) |
 
 ### Held-Out Set v1 (`N = 23`, `research/heldout/`, frozen before Phase B)
 
