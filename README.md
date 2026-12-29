@@ -9,11 +9,13 @@ RepoPilot analyzes unfamiliar codebases and tells you what the project is, how i
 
 ## Demo
 
-30-second terminal recording running `repopilot` on `spring-projects/spring-petclinic` (`88e37c15`), showing detected run instructions, entry points, runtime vs dev dependencies, and evidence lines:
+30-second terminal recording running `repopilot` on `spring-projects/spring-petclinic` (`88e37c15`), showing detected run instructions, entry points, runtime vs dev dependencies, and evidence lines ([MP4 version](assets/demo.mp4)):
 
-[Watch 30s terminal demo (MP4)](assets/demo.mp4)
+![RepoPilot Terminal Demo](assets/demo.gif)
 
 ## Benchmark Snapshot (Before / After)
+
+![RepoPilot Benchmark Comparison](assets/benchmark_chart.png)
 
 | Dataset | Version (SHA) | Entry (non-null / known) | Run (all known / non-null) | Architecture | Framework (all known) | Contradicted |
 | --- | --- | --- | --- | --- | --- | --- |
