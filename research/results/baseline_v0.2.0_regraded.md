@@ -1,0 +1,32 @@
+### A. Completion
+| System | Completed | Failed | Avg Latency |
+|---|---|---|---|
+| repopilot_d | 22/22 | 0 | 8.02s |
+| repopilot_d_llm | 0/22 | 22 | 0.00s |
+| gemini_direct | 0/22 | 22 | 0.00s |
+
+### B. Orientation — end-to-end (Denominator 22)
+| System | Entry | Run | Architecture | Framework |
+|---|---|---|---|---|
+| repopilot_d | 12/22 | 2/22 | 17/22 | 4/22 |
+| repopilot_d_llm | 0/22 | 0/22 | 0/22 | 0/22 |
+| gemini_direct | 0/22 | 0/22 | 0/22 | 0/22 |
+
+### C. Conditional accuracy (Denominator = Completed runs)
+| System | Entry | Run | Architecture | Framework |
+|---|---|---|---|---|
+| repopilot_d | 12/22 | 2/22 | 17/22 | 4/22 |
+
+### D. Reliability (Claim Level)
+| System | Supported | Unsupported | Contradicted | Abstained | Unverifiable |
+|---|---|---|---|---|---|
+| repopilot_d | 26 | 5 | 16 | 8 | 11 |
+| repopilot_d_llm | 0 | 0 | 0 | 0 | 0 |
+| gemini_direct | 0 | 0 | 0 | 0 | 0 |
+
+### E. Evidence attribution (EAA)
+| System | EAA |
+|---|---|
+| repopilot_d | 8/17 (47.1%) |
+| repopilot_d_llm | 0/0 (0.0%) |
+| gemini_direct | 0/0 (0.0%) |
