@@ -222,6 +222,24 @@ Print the version:
 repopilot --version
 ```
 
+### Docker & GitHub Action
+
+Run via Docker:
+
+```bash
+docker build -t repopilot .
+docker run --rm -v "$(pwd):/repo" repopilot .
+```
+
+Run in GitHub Actions:
+
+```yaml
+- uses: JosephJonathanFernandes/RepoPilot@v0.3.0
+  with:
+    path: "."
+    format: markdown
+```
+
 ## How It Works
 
 RepoPilot operates in a strict, sequential pipeline:
@@ -367,6 +385,14 @@ Note: LLM arms are non-deterministic (`temperature = 0.2` in `repopilot/llm.py`)
 | **Run command** | Known non-null only | 3/5 = 60.0% `[23.1%, 88.2%]` | 3/5 = 60.0% `[23.1%, 88.2%]` | 1.0000 |
 | **Architecture** | All known | 14/20 = 70.0% `[48.1%, 85.5%]` | 14/20 = 70.0% `[48.1%, 85.5%]` | 1.0000 |
 | **Framework** | All known (`null == null` incl.) | 17/20 = 85.0% `[64.0%, 94.8%]` | 17/20 = 85.0% `[64.0%, 94.8%]` | 1.0000 |
+
+### Held-Out Set v2 — Deterministic vs LLM Arms (`N = 20`, `gemini-2.5-flash`, `2026-12-29`)
+
+| System | Completed | Entry (non-null) | Run (non-null) | Architecture | Framework | Supported | Unsupported | Contradicted | Abstained | Unverifiable | EAA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `repopilot_d` | 20/20 | 7/17 | 3/19 | 14/20 | 0/20 | 22 | 2 | 12 | 14 | 6 | 9/14 (64.3%) |
+| `repopilot_d_llm` | 20/20 | 9/17 | 3/19 | 14/20 | 0/20 | 21 | 5 | 10 | 5 | 15 | 8/14 (57.1%) |
+| `gemini_direct` | 20/20 | 9/17 | 1/19 | 16/20 | 1/20 | 21 | 5 | 10 | 5 | 15 | 8/14 (57.1%) |
 
 ### Reproduce
 

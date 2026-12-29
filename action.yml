@@ -1,0 +1,47 @@
+name: "RepoPilot"
+description: "Deterministic repository intelligence engine with optional Gemini explanations"
+branding:
+  icon: "compass"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Path to the repository to analyze"
+    required: false
+    default: "."
+  format:
+    description: "Output format (human, json, markdown)"
+    required: false
+    default: "markdown"
+  output:
+    description: "Optional file path to write the report"
+    required: false
+    default: ""
+  explain:
+    description: "Include optional Gemini LLM explanation (requires GEMINI_API_KEY env)"
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install repopilot-engine
+      shell: bash
+      run: python -m pip install --quiet repopilot-engine
+
+    - name: Run RepoPilot
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.path }}" --format "${{ inputs.format }}")
+        if [ -n "${{ inputs.output }}" ]; then
+          ARGS+=(--output "${{ inputs.output }}")
+        fi
+        if [ "${{ inputs.explain }}" = "true" ]; then
+          ARGS+=(--explain)
+        fi
+        repopilot "${ARGS[@]}"

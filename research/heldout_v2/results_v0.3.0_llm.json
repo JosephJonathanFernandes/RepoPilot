@@ -1,0 +1,882 @@
+[
+  {
+    "repository": "encode/uvicorn",
+    "ground_truth": {
+      "repository": "encode/uvicorn",
+      "language": "Python",
+      "entry_point": {
+        "answer": "uvicorn/__init__.py",
+        "evidence": "uvicorn/__init__.py"
+      },
+      "run_command": "uvicorn",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "uvicorn/main.py",
+        "run_command": "uvicorn",
+        "framework": "Click",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 0.5769915580749512
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "uvicorn/main.py",
+        "run_command": "uvicorn",
+        "framework": "Click",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 1.9996490478515625
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "uvicorn/__main__.py",
+        "run_command": "pytest",
+        "framework": null,
+        "architecture": "Library",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 10.871088027954102
+    }
+  },
+  {
+    "repository": "aio-libs/aiohttp",
+    "ground_truth": {
+      "repository": "aio-libs/aiohttp",
+      "language": "Python",
+      "entry_point": {
+        "answer": "aiohttp/__init__.py",
+        "evidence": "aiohttp/__init__.py"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "aiohttp/__init__.py",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "aiohttp/__init__.py"
+      },
+      "latency": 2.5972647666931152
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "aiohttp/__init__.py",
+        "run_command": "pip install .",
+        "framework": "pip",
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 8.757911205291748
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "aiohttp/__init__.py",
+        "run_command": "pytest",
+        "framework": "AsyncIO",
+        "architecture": "Library",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 10.91840124130249
+    }
+  },
+  {
+    "repository": "pallets/werkzeug",
+    "ground_truth": {
+      "repository": "pallets/werkzeug",
+      "language": "Python",
+      "entry_point": {
+        "answer": "src/werkzeug/__init__.py",
+        "evidence": "src/werkzeug/__init__.py"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/werkzeug/__init__.py",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "src/werkzeug/__init__.py"
+      },
+      "latency": 2.215834617614746
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "src/werkzeug/__init__.py",
+        "run_command": "uv sync",
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 7.502581834793091
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/werkzeug/__init__.py",
+        "run_command": "pytest",
+        "framework": null,
+        "architecture": "Library",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 1.5056419372558594
+    }
+  },
+  {
+    "repository": "yt-dlp/yt-dlp",
+    "ground_truth": {
+      "repository": "yt-dlp/yt-dlp",
+      "language": "Python",
+      "entry_point": {
+        "answer": "yt_dlp/__main__.py",
+        "evidence": "pyproject.toml"
+      },
+      "run_command": "yt-dlp",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "yt_dlp/__init__.py",
+        "run_command": "yt-dlp",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 18.234883308410645
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "yt_dlp/__init__.py",
+        "run_command": "yt-dlp",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 22.33084774017334
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "yt_dlp/__main__.py",
+        "run_command": "python3 -m yt_dlp",
+        "framework": "Hatchling",
+        "architecture": "CLI/Script",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 5.5146098136901855
+    }
+  },
+  {
+    "repository": "Textualize/textual",
+    "ground_truth": {
+      "repository": "Textualize/textual",
+      "language": "Python",
+      "entry_point": {
+        "answer": "unknown",
+        "evidence": "pyproject.toml"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/textual/__main__.py",
+        "run_command": "python -m textual",
+        "framework": null,
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "src/textual/__main__.py"
+      },
+      "latency": 17.884657382965088
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "src/textual/__main__.py",
+        "run_command": "python -m textual",
+        "framework": "poetry",
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 26.54460382461548
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/textual/__main__.py",
+        "run_command": "poetry run python -m textual",
+        "framework": "Python",
+        "architecture": "Library",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 2.247425079345703
+    }
+  },
+  {
+    "repository": "lodash/lodash",
+    "ground_truth": {
+      "repository": "lodash/lodash",
+      "language": "JavaScript",
+      "entry_point": {
+        "answer": "lodash.js",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "lodash.js",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 1.3707523345947266
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "lodash.js",
+        "run_command": "npm test",
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 5.123871326446533
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "lodash.js",
+        "run_command": "npm test",
+        "framework": null,
+        "architecture": "Library",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 1.0018165111541748
+    }
+  },
+  {
+    "repository": "koajs/koa",
+    "ground_truth": {
+      "repository": "koajs/koa",
+      "language": "JavaScript",
+      "entry_point": {
+        "answer": "lib/application.js",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "dist/koa.mjs",
+        "run_command": null,
+        "framework": null,
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 0.7074377536773682
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "lib/application.js",
+        "run_command": "npm install",
+        "framework": "Koa",
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 3.4865877628326416
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/application.ts",
+        "run_command": "npm test",
+        "framework": "Koa",
+        "architecture": "Library",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 2.1169638633728027
+    }
+  },
+  {
+    "repository": "pmndrs/zustand",
+    "ground_truth": {
+      "repository": "pmndrs/zustand",
+      "language": "TypeScript",
+      "entry_point": {
+        "answer": "unknown",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "index.js",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 0.488558292388916
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "src/index.ts",
+        "run_command": "pnpm test",
+        "framework": "React",
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 3.645174980163574
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/index.ts",
+        "run_command": "pnpm build",
+        "framework": "React",
+        "architecture": "Library",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 3.8210763931274414
+    }
+  },
+  {
+    "repository": "honojs/hono",
+    "ground_truth": {
+      "repository": "honojs/hono",
+      "language": "TypeScript",
+      "entry_point": {
+        "answer": "src/index.ts",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "dist/index.js",
+        "run_command": "npm create hono@latest",
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 4.33327054977417
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "src/index.ts",
+        "run_command": "pnpm install",
+        "framework": "Hono",
+        "architecture": "Monorepo/Library",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 6.997847318649292
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/index.ts",
+        "run_command": "pnpm test",
+        "framework": "Hono",
+        "architecture": "Library",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 3.7220728397369385
+    }
+  },
+  {
+    "repository": "excalidraw/excalidraw",
+    "ground_truth": {
+      "repository": "excalidraw/excalidraw",
+      "language": "TypeScript",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": "unknown",
+      "framework": "React",
+      "architecture": "Monorepo"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "Dockerfile",
+        "run_command": "yarn add react react-dom @excalidraw/excalidraw",
+        "framework": null,
+        "architecture": "MONOREPO",
+        "primary_evidence_file": "Dockerfile"
+      },
+      "latency": 7.605391502380371
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "Dockerfile",
+        "run_command": "pnpm start",
+        "framework": "pnpm",
+        "architecture": "MONOREPO",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 10.617164134979248
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "excalidraw-app/index.tsx",
+        "run_command": "pnpm start",
+        "framework": "React",
+        "architecture": "Monorepo",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 1.8332726955413818
+    }
+  },
+  {
+    "repository": "gofiber/fiber",
+    "ground_truth": {
+      "repository": "gofiber/fiber",
+      "language": "Go",
+      "entry_point": {
+        "answer": "app.go",
+        "evidence": "app.go"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": null
+      },
+      "latency": 4.005267858505249
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": null,
+        "run_command": "go test ./...",
+        "framework": "Go Fiber",
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "go.mod"
+      },
+      "latency": 6.920773267745972
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": null,
+        "run_command": "go test ./...",
+        "framework": "Fiber",
+        "architecture": "Library",
+        "primary_evidence_file": "go.mod"
+      },
+      "latency": 10.706249237060547
+    }
+  },
+  {
+    "repository": "jesseduffield/lazygit",
+    "ground_truth": {
+      "repository": "jesseduffield/lazygit",
+      "language": "Go",
+      "entry_point": {
+        "answer": "main.go",
+        "evidence": "main.go"
+      },
+      "run_command": "go run .",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "main.go",
+        "run_command": "lazygit",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "main.go"
+      },
+      "latency": 13.121983766555786
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "main.go",
+        "run_command": "lazygit",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "go.mod"
+      },
+      "latency": 14.472023963928223
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "main.go",
+        "run_command": "go run main.go",
+        "framework": "Go",
+        "architecture": "CLI/Script",
+        "primary_evidence_file": "Makefile"
+      },
+      "latency": 1.8662807941436768
+    }
+  },
+  {
+    "repository": "caddyserver/caddy",
+    "ground_truth": {
+      "repository": "caddyserver/caddy",
+      "language": "Go",
+      "entry_point": {
+        "answer": "cmd/caddy/main.go",
+        "evidence": "cmd/caddy/main.go"
+      },
+      "run_command": "go run ./cmd/caddy",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "cmd/caddy/main.go",
+        "run_command": "go run ./cmd/caddy",
+        "framework": "Cobra",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "cmd/caddy/main.go"
+      },
+      "latency": 3.4266343116760254
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "cmd/caddy/main.go",
+        "run_command": "go run ./cmd/caddy",
+        "framework": "Cobra",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "go.mod"
+      },
+      "latency": 4.9326605796813965
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "cmd/caddy/main.go",
+        "run_command": "go run cmd/caddy/main.go",
+        "framework": "Go",
+        "architecture": "Backend/API",
+        "primary_evidence_file": "go.mod"
+      },
+      "latency": 1.9306213855743408
+    }
+  },
+  {
+    "repository": "stretchr/testify",
+    "ground_truth": {
+      "repository": "stretchr/testify",
+      "language": "Go",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "_codegen/main.go",
+        "run_command": "go run ./_codegen",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "_codegen/main.go"
+      },
+      "latency": 0.5070109367370605
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "_codegen/main.go",
+        "run_command": "go run ./_codegen",
+        "framework": "go modules",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "go.mod"
+      },
+      "latency": 5.45876145362854
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": null,
+        "run_command": "go test ./...",
+        "framework": "Go modules",
+        "architecture": "Library",
+        "primary_evidence_file": "go.mod"
+      },
+      "latency": 1.0810441970825195
+    }
+  },
+  {
+    "repository": "sharkdp/bat",
+    "ground_truth": {
+      "repository": "sharkdp/bat",
+      "language": "Rust",
+      "entry_point": {
+        "answer": "src/bin/bat/main.rs",
+        "evidence": "Cargo.toml"
+      },
+      "run_command": "cargo run",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/bin/bat/main.rs",
+        "run_command": "cargo run --bin bat",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "src/bin/bat/main.rs"
+      },
+      "latency": 3.180234909057617
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "src/bin/bat/main.rs",
+        "run_command": "cargo run --bin bat",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 4.3598973751068115
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/bin/bat/main.rs",
+        "run_command": "cargo run",
+        "framework": "Cargo",
+        "architecture": "CLI/Script",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 3.7754721641540527
+    }
+  },
+  {
+    "repository": "dtolnay/anyhow",
+    "ground_truth": {
+      "repository": "dtolnay/anyhow",
+      "language": "Rust",
+      "entry_point": {
+        "answer": "src/lib.rs",
+        "evidence": "src/lib.rs"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/lib.rs",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 0.25685834884643555
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "src/lib.rs",
+        "run_command": "cargo build",
+        "framework": "cargo",
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 3.627401351928711
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/lib.rs",
+        "run_command": "cargo build",
+        "framework": "Cargo",
+        "architecture": "Library",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 1.2750575542449951
+    }
+  },
+  {
+    "repository": "clap-rs/clap",
+    "ground_truth": {
+      "repository": "clap-rs/clap",
+      "language": "Rust",
+      "entry_point": {
+        "answer": "unknown",
+        "evidence": "Cargo.toml"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Monorepo"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/bin/stdio-fixture.rs",
+        "run_command": "cargo run --bin stdio-fixture",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "src/bin/stdio-fixture.rs"
+      },
+      "latency": 2.578650951385498
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": "src/lib.rs",
+        "run_command": "cargo build",
+        "framework": null,
+        "architecture": "Monorepo / Library",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 6.863541126251221
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": "src/lib.rs",
+        "run_command": "cargo test",
+        "framework": "Cargo",
+        "architecture": "Library",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 14.086501121520996
+    }
+  },
+  {
+    "repository": "FasterXML/jackson-core",
+    "ground_truth": {
+      "repository": "FasterXML/jackson-core",
+      "language": "Java",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": null
+      },
+      "latency": 3.9140748977661133
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": null,
+        "run_command": "./mvnw test",
+        "framework": "Maven",
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "pom.xml"
+      },
+      "latency": 7.898357391357422
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": null,
+        "run_command": "./mvnw clean test",
+        "framework": "Maven",
+        "architecture": "Library",
+        "primary_evidence_file": "pom.xml"
+      },
+      "latency": 5.33594274520874
+    }
+  },
+  {
+    "repository": "square/retrofit",
+    "ground_truth": {
+      "repository": "square/retrofit",
+      "language": "Java",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Monorepo"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "AMBIGUOUS",
+        "primary_evidence_file": null
+      },
+      "latency": 6.31950044631958
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": null,
+        "primary_evidence_file": "website/package.json"
+      },
+      "latency": 15.412669658660889
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": null,
+        "run_command": "./gradlew build",
+        "framework": "Gradle",
+        "architecture": "Library",
+        "primary_evidence_file": "build.gradle"
+      },
+      "latency": 1.483231544494629
+    }
+  },
+  {
+    "repository": "perwendel/spark",
+    "ground_truth": {
+      "repository": "perwendel/spark",
+      "language": "Java",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": null
+      },
+      "latency": 1.112363576889038
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "entry_point": null,
+        "run_command": "./mvnw compile",
+        "framework": "Maven",
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "pom.xml"
+      },
+      "latency": 7.556415319442749
+    },
+    "gemini_direct": {
+      "results": {
+        "entry_point": null,
+        "run_command": "mvn clean install",
+        "framework": "Maven",
+        "architecture": "Library",
+        "primary_evidence_file": "pom.xml"
+      },
+      "latency": 6.336718797683716
+    }
+  }
+]
