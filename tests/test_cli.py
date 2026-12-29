@@ -83,7 +83,8 @@ class TestCLI(unittest.TestCase):
         self.assertTrue(payload["metadata"]["has_docker"])
         self.assertEqual(payload["metadata"]["lines_by_language"], {"Python": 1})
         self.assertIn("app.py", payload["inventory"]["source_files"])
-        self.assertIn("pytest", payload["facts"]["frameworks"])
+        self.assertEqual(payload["facts"]["frameworks"], [])
+        self.assertEqual(payload["facts"]["dependencies"][0]["name"], "pytest")
         commands = {
             item["command"]
             for key in ("install", "build", "run", "test")

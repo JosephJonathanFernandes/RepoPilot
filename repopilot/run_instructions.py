@@ -411,10 +411,12 @@ def detect_run_instructions(
         if ep.reason.startswith("Resolved pyproject.toml script pointer"):
             # A console-script command is emitted from the manifest above.
             continue
-        if ep.path.endswith(("__main__.py", "__init__.py")):
+        if ep.path.endswith("__main__.py"):
             cmd = _python_module_command(ep.path)
-        else:
+        elif "/" not in ep.path or ep.type == "python_script":
             cmd = f"python {ep.path}"
+        else:
+            continue
         add(
             run,
             cmd,
@@ -586,11 +588,24 @@ def detect_run_instructions(
     if "pom.xml" in root_files:
         maven = "./mvnw" if (root / "mvnw").exists() else "mvn"
         add(build, f"{maven} compile", "Build Java project (Maven)", "MEDIUM", "pom.xml")
-        add(run, f"{maven} spring-boot:run", "Run Spring Boot application", "MEDIUM", "pom.xml")
+        if "Spring Boot" in facts.frameworks:
+            add(run, f"{maven} spring-boot:run", "Run Spring Boot application", "MEDIUM", "pom.xml")
         add(test, f"{maven} test", "Run Java tests (Maven)", "MEDIUM", "pom.xml")
 
+    # --- 7b. Django manage.py ---
+    if "manage.py" in root_files and "Django" in facts.frameworks:
+        add(
+            run,
+            "python manage.py runserver",
+            "Run Django development server",
+            "MEDIUM",
+            "manage.py + Django",
+        )
+
     # --- 8. Test command fallback for Python ---
-    dependency_names = {d.name for d in facts.dependencies}
+    dependency_names = {d.name for d in facts.dependencies} | {
+        d.name for d in facts.dev_dependencies
+    }
     if "pytest" in dependency_names:
         add(test, "pytest", "Run pytest", "MEDIUM", "dependencies -> pytest")
     elif python_manifests and not test:
@@ -601,6 +616,43 @@ def detect_run_instructions(
             "LOW",
             "repository structure",
         )
+
+    # --- 9. Abstain on run commands for pure libraries ---
+    app_frameworks = {
+        "FastAPI",
+        "Django",
+        "Flask",
+        "Starlette",
+        "Express",
+        "Fastify",
+        "Koa",
+        "NestJS",
+        "Next.js",
+        "Nuxt",
+        "React",
+        "Vue.js",
+        "Angular",
+        "Svelte",
+        "Gin",
+        "Echo",
+        "Fiber",
+        "Spring Boot",
+    }
+    executable_ep_types = {
+        "cli_entry",
+        "python_module",
+        "python_script",
+        "go_main",
+        "rust_main",
+        "java_main",
+        "csharp_main",
+        "cpp_main",
+    }
+    has_executable_ep = any(ep.type in executable_ep_types for ep in entrypoints)
+    has_library_ep = any(ep.type == "library_entry" for ep in entrypoints)
+    has_app_framework = any(fw in app_frameworks for fw in facts.frameworks)
+    if has_library_ep and not has_executable_ep and not has_app_framework:
+        run.clear()
 
     def dedup(lst: list[RunInstruction]) -> list[RunInstruction]:
         by_command: dict[str, RunInstruction] = {}

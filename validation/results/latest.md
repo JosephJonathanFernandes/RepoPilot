@@ -115,7 +115,7 @@ Facts
 
 **rust_cli**:
 - Languages Recall: 1/1
-- Frameworks Recall: 1/1
+- Frameworks Recall: N/A
 - Manifests Recall: 1/1
 - Package Managers Recall: 1/1
 

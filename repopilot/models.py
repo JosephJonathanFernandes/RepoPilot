@@ -41,6 +41,7 @@ class RepositoryFacts:
     package_managers: list[str]
     frameworks: list[str]
     dependencies: list[Dependency]
+    dev_dependencies: list[Dependency] = field(default_factory=list)
 
 
 @dataclass
@@ -105,6 +106,7 @@ class Architecture:
     components: list[Component]
     relations: list[ModuleRelation]
     patterns: list[ArchitecturePattern]
+    supporting_directories: list[str] = field(default_factory=list)
 
 
 @dataclass

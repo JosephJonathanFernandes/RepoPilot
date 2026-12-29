@@ -66,9 +66,11 @@ class TestFacts(unittest.TestCase):
         self.assertIn("Express", facts.frameworks)
 
         deps = {d.name: d.version for d in facts.dependencies}
+        dev_deps = {d.name: d.version for d in facts.dev_dependencies}
         self.assertEqual(deps["react"], "^18.2.0")
         self.assertEqual(deps["express"], "4.17.1")
-        self.assertEqual(deps["jest"], "27.0.0")
+        self.assertNotIn("jest", deps)
+        self.assertEqual(dev_deps["jest"], "27.0.0")
 
     def test_mixed_repository(self):
         # Python + JS repo
@@ -112,8 +114,7 @@ class TestFacts(unittest.TestCase):
         self.assertIn("go modules", facts.package_managers)
         self.assertIn("cargo", facts.package_managers)
 
-        self.assertIn("Go modules", facts.frameworks)
-        self.assertIn("Rust/Cargo", facts.frameworks)
+        self.assertEqual(facts.frameworks, [])
 
     def test_unknown_repository(self):
         # random unknown files

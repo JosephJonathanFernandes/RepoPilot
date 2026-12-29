@@ -320,7 +320,7 @@ def _inspect_python_file(path_str: str, filepath: Path) -> list[EntryPoint]:
     except OSError:
         return eps
 
-    if _has_main_guard(content, path_str):
+    if _has_main_guard(content, path_str) and (name == "__main__.py" or "/" not in path_str):
         eps.append(
             EntryPoint(
                 path=path_str,

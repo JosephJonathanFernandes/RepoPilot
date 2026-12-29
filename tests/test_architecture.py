@@ -126,10 +126,8 @@ class TestArchitecture(unittest.TestCase):
         (self.root / "docs" / "README.md").touch()
 
         arch = self.get_arch()
-        self.assertTrue(any(c.path == "tests/" and c.category == "tests" for c in arch.components))
-        self.assertTrue(
-            any(c.path == "docs/" and c.category == "documentation" for c in arch.components)
-        )
+        self.assertEqual(arch.components, [])
+        self.assertEqual(arch.supporting_directories, ["docs/", "tests/"])
         self.assertTrue(
             any(p.name == "AMBIGUOUS" for p in arch.patterns),
             "Should be AMBIGUOUS despite tests/docs",

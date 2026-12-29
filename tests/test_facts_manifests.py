@@ -41,13 +41,14 @@ lint = ["ruff>=0.6"]
 
         facts = self._facts()
         deps = {dep.name: dep.version for dep in facts.dependencies}
+        dev_deps = {dep.name: dep.version for dep in facts.dev_dependencies}
         self.assertEqual(deps["fastapi"], ">=0.100")
         self.assertIn("requests", deps)
-        self.assertEqual(deps["pytest"], ">=8.0")
-        self.assertEqual(deps["ruff"], ">=0.6")
+        self.assertEqual(dev_deps["pytest"], ">=8.0")
+        self.assertEqual(dev_deps["ruff"], ">=0.6")
         self.assertIn("pip", facts.package_managers)
         self.assertIn("FastAPI", facts.frameworks)
-        self.assertIn("pytest", facts.frameworks)
+        self.assertNotIn("pytest", facts.frameworks)
 
     def test_pyproject_poetry_groups_and_table_versions(self) -> None:
         (self.root / "pyproject.toml").write_text(
@@ -68,13 +69,14 @@ pytest = "^8.1"
 
         facts = self._facts()
         deps = {dep.name: dep.version for dep in facts.dependencies}
+        dev_deps = {dep.name: dep.version for dep in facts.dev_dependencies}
         self.assertEqual(facts.package_managers, ["poetry"])
         self.assertEqual(deps["django"], "^4.2")
         self.assertEqual(deps["requests"], "^2.31")
-        self.assertEqual(deps["pytest"], "^8.1")
+        self.assertEqual(dev_deps["pytest"], "^8.1")
         self.assertNotIn("python", deps)
         self.assertIn("Django", facts.frameworks)
-        self.assertIn("pytest", facts.frameworks)
+        self.assertNotIn("pytest", facts.frameworks)
 
     def test_pipfile_and_setup_cfg(self) -> None:
         (self.root / "Pipfile").write_text(
@@ -100,15 +102,17 @@ install_requires =
 
         facts = self._facts()
         deps = {dep.name: dep.version for dep in facts.dependencies}
+        dev_deps = {dep.name: dep.version for dep in facts.dev_dependencies}
         self.assertIn("pipenv", facts.package_managers)
         self.assertIn("pip", facts.package_managers)
         self.assertEqual(deps["flask"], "*")
         self.assertEqual(deps["requests"], ">=2.28")
         self.assertEqual(deps["click"], "==8.1.7")
+        self.assertEqual(dev_deps["pytest"], "==8.0.0")
         self.assertIn("FastAPI", facts.frameworks)
         self.assertIn("Flask", facts.frameworks)
         self.assertIn("Click", facts.frameworks)
-        self.assertIn("pytest", facts.frameworks)
+        self.assertNotIn("pytest", facts.frameworks)
 
     def test_cargo_go_and_pom_manifests(self) -> None:
         (self.root / "Cargo.toml").write_text(
@@ -162,16 +166,19 @@ require github.com/labstack/echo/v4 v4.11.0
 
         facts = self._facts()
         deps = {dep.name: dep.version for dep in facts.dependencies}
+        dev_deps = {dep.name: dep.version for dep in facts.dev_dependencies}
         self.assertEqual(deps["tokio"], "1.38")
         self.assertEqual(deps["serde"], "1.0")
-        self.assertEqual(deps["tempfile"], "3")
+        self.assertEqual(dev_deps["tempfile"], "3")
         self.assertEqual(deps["github.com/gin-gonic/gin"], "v1.9.1")
         self.assertEqual(deps["org.springframework.boot:spring-boot-starter-web"], "3.2.0")
         self.assertEqual(deps["org.junit.jupiter:junit-jupiter"], "")
         self.assertEqual(facts.languages, {"Java": 1})
         self.assertTrue({"cargo", "go modules", "maven"} <= set(facts.package_managers))
-        for framework in ("Rust/Cargo", "Go modules", "Gin", "Cobra", "Echo", "Spring Boot"):
+        for framework in ("Gin", "Cobra", "Echo", "Spring Boot"):
             self.assertIn(framework, facts.frameworks)
+        self.assertNotIn("Rust/Cargo", facts.frameworks)
+        self.assertNotIn("Go modules", facts.frameworks)
 
     def test_nested_manifests_are_listed_but_not_parsed_as_root(self) -> None:
         (self.root / "package.json").write_text(
@@ -207,8 +214,9 @@ flask==3.0  # inline comment
 
         facts = self._facts()
         deps = {dep.name: dep.version for dep in facts.dependencies}
+        dev_deps = {dep.name: dep.version for dep in facts.dev_dependencies}
         self.assertEqual(deps["flask"], "==3.0")
-        self.assertEqual(deps["black"], ">=24.0")
+        self.assertEqual(dev_deps["black"], ">=24.0")
         self.assertIn("requests", deps)
         self.assertNotIn("pkg", deps)
         self.assertNotIn("https://example.com/pkg.whl", deps)

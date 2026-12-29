@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from research.grading import is_unknown
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 ARCH_TAXONOMY = {
@@ -109,6 +111,8 @@ def evaluate_claim(
     evidence_required: bool,
     evidence_correct: bool,
 ) -> str:
+    if is_unknown(expected):
+        return "UNKNOWN"
     if actual is None:
         return "ABSTAINED"
     if expected is None:
@@ -138,9 +142,13 @@ def analyze(raw_file: Path) -> str:
             "failed": 0,
             "latency_sum": 0.0,
             "ep_corr": 0,
+            "ep_denom": 0,
             "cmd_corr": 0,
+            "cmd_denom": 0,
             "arch_corr": 0,
+            "arch_denom": 0,
             "framework_corr": 0,
+            "framework_denom": 0,
             "claims": {
                 "SUPPORTED": 0,
                 "UNSUPPORTED": 0,
@@ -160,7 +168,8 @@ def analyze(raw_file: Path) -> str:
         gt_ep = gt_entry.get("answer")
         gt_evid = gt_entry.get("evidence")
         gt_cmd = gt.get("run_command")
-        gt_arch = normalize_architecture(gt.get("architecture"))
+        gt_arch_raw = gt.get("architecture")
+        gt_arch = normalize_architecture(gt_arch_raw)
         gt_fw = gt.get("framework")
 
         for system in systems:
@@ -181,46 +190,61 @@ def analyze(raw_file: Path) -> str:
             actual_fw = get_answer(sys_data, "framework")
             actual_evid = get_answer(sys_data, "primary_evidence_file")
 
-            ep_correct = is_equivalent(actual_ep, gt_ep, "path")
-            cmd_correct = is_equivalent(actual_cmd, gt_cmd, "command")
-            arch_correct = actual_arch == gt_arch and gt_arch != "AMBIGUOUS"
-            fw_correct = is_equivalent(actual_fw, gt_fw, "framework")
-            evid_correct = is_equivalent(actual_evid, gt_evid, "path")
+            ep_known = not is_unknown(gt_ep)
+            cmd_known = not is_unknown(gt_cmd)
+            arch_known = not is_unknown(gt_arch_raw)
+            fw_known = not is_unknown(gt_fw)
 
-            if ep_correct and gt_ep:
-                metrics[system]["ep_corr"] += 1
-            if cmd_correct and gt_cmd:
-                metrics[system]["cmd_corr"] += 1
-            if arch_correct:
-                metrics[system]["arch_corr"] += 1
-            if fw_correct and gt_fw:
-                metrics[system]["framework_corr"] += 1
+            ep_correct = ep_known and is_equivalent(actual_ep, gt_ep, "path")
+            cmd_correct = cmd_known and is_equivalent(actual_cmd, gt_cmd, "command")
+            arch_correct = arch_known and actual_arch == gt_arch and gt_arch != "AMBIGUOUS"
+            fw_correct = fw_known and is_equivalent(actual_fw, gt_fw, "framework")
+            evid_correct = (not is_unknown(gt_evid)) and is_equivalent(actual_evid, gt_evid, "path")
 
-            if actual_ep and gt_evid:
+            if ep_known:
+                metrics[system]["ep_denom"] += 1
+                if ep_correct and gt_ep:
+                    metrics[system]["ep_corr"] += 1
+            if cmd_known:
+                metrics[system]["cmd_denom"] += 1
+                if cmd_correct and gt_cmd:
+                    metrics[system]["cmd_corr"] += 1
+            if arch_known:
+                metrics[system]["arch_denom"] += 1
+                if arch_correct:
+                    metrics[system]["arch_corr"] += 1
+            if fw_known:
+                metrics[system]["framework_denom"] += 1
+                if fw_correct and gt_fw:
+                    metrics[system]["framework_corr"] += 1
+
+            if actual_ep and gt_evid and not is_unknown(gt_evid):
                 metrics[system]["evidence_requires"] += 1
                 if evid_correct:
                     metrics[system]["evidence_correct"] += 1
 
             claims = metrics[system]["claims"]
-            claims[
+            for outcome in (
                 evaluate_claim(
                     actual_ep,
                     gt_ep,
                     ep_correct,
-                    gt_evid is not None,
+                    gt_evid is not None and not is_unknown(gt_evid),
                     evid_correct,
-                )
-            ] += 1
-            claims[evaluate_claim(actual_cmd, gt_cmd, cmd_correct, False, False)] += 1
-            claims[
+                ),
+                evaluate_claim(actual_cmd, gt_cmd, cmd_correct, False, False),
                 evaluate_claim(
                     actual_arch,
-                    gt_arch if gt_arch != "AMBIGUOUS" else None,
+                    gt_arch_raw
+                    if is_unknown(gt_arch_raw)
+                    else (gt_arch if gt_arch != "AMBIGUOUS" else None),
                     arch_correct,
                     False,
                     False,
-                )
-            ] += 1
+                ),
+            ):
+                if outcome != "UNKNOWN":
+                    claims[outcome] += 1
 
     lines: list[str] = []
     lines.append("### A. Completion")
@@ -240,10 +264,14 @@ def analyze(raw_file: Path) -> str:
     lines.append("|---|---|---|---|---|")
     for system in systems:
         item = metrics[system]
+        ep_d = item["ep_denom"] or denominator
+        cmd_d = item["cmd_denom"] or denominator
+        arch_d = item["arch_denom"] or denominator
+        fw_d = item["framework_denom"] or denominator
         lines.append(
-            f"| {system} | {item['ep_corr']}/{denominator} | "
-            f"{item['cmd_corr']}/{denominator} | {item['arch_corr']}/{denominator} | "
-            f"{item['framework_corr']}/{denominator} |"
+            f"| {system} | {item['ep_corr']}/{ep_d} | "
+            f"{item['cmd_corr']}/{cmd_d} | {item['arch_corr']}/{arch_d} | "
+            f"{item['framework_corr']}/{fw_d} |"
         )
 
     lines.append("")

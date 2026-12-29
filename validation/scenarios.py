@@ -131,7 +131,7 @@ def get_scenarios() -> list[Scenario]:
             },
             expected={
                 "languages": {"required": ["Rust"]},
-                "frameworks": {"required": ["Rust/Cargo"]},
+                "frameworks": {"required": []},
                 "manifests": {"required": ["Cargo.toml"]},
                 "package_managers": {"required": ["cargo"]},
                 "entry_points": {"required": ["src/main.rs"]},
