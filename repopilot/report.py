@@ -239,6 +239,10 @@ def format_markdown_report(
             )
     else:
         lines.append("No specialized components detected.")
+    if architecture.supporting_directories:
+        supporting = ", ".join(f"`{d}`" for d in architecture.supporting_directories)
+        lines.append("")
+        lines.append(f"**Supporting directories:** {supporting}")
     lines.append("")
 
     lines.append("## Dependencies")
@@ -246,8 +250,14 @@ def format_markdown_report(
     if facts.dependencies:
         unique_dependencies = sorted({dep.name for dep in facts.dependencies})
         lines.append(", ".join(f"`{dep}`" for dep in unique_dependencies))
+    elif facts.dev_dependencies:
+        lines.append("No external runtime dependencies detected.")
     else:
         lines.append("No external dependencies detected.")
+    if facts.dev_dependencies:
+        unique_dev = sorted({dep.name for dep in facts.dev_dependencies})
+        lines.append("")
+        lines.append("**Dev / optional dependencies:** " + ", ".join(f"`{d}`" for d in unique_dev))
     lines.append("")
 
     evidence_items = _collect_evidence(facts, entrypoints, run_instructions, architecture)

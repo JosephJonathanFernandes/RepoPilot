@@ -60,6 +60,25 @@ PURPOSE_MAP = {
     "core": "source",
 }
 
+SUPPORTING_DIR_NAMES = frozenset(
+    {
+        "tests",
+        "test",
+        "testing",
+        "docs",
+        "doc",
+        "examples",
+        "example",
+        "scripts",
+        "script",
+        "tools",
+        "tool",
+        "benchmarks",
+        "benchmark",
+        ".github",
+    }
+)
+
 MAX_FILE_SIZE_BYTES = 200 * 1024
 MAX_COMPONENT_DEPTH = 2
 MIN_MONOREPO_WORKSPACE_PACKAGES = 2
@@ -309,15 +328,19 @@ def detect_architecture(
                 )
             )
 
-    # --- 4. Component identification ---
+    # --- 4. Component & supporting-directory identification ---
     components: list[Component] = []
+    supporting_directories: list[str] = []
     categories_found: set[str] = set()
 
     for directory in directories_info:
         parts = directory.path.strip("/").split("/")
         if len(parts) <= MAX_COMPONENT_DEPTH:
             basename = parts[-1].lower()
-            if basename in PURPOSE_MAP and basename not in ("src", "lib", "core"):
+            if basename in SUPPORTING_DIR_NAMES:
+                supporting_directories.append(directory.path)
+                categories_found.add(basename)
+            elif basename in PURPOSE_MAP:
                 purpose = PURPOSE_MAP[basename]
                 components.append(
                     Component(
@@ -328,6 +351,15 @@ def detect_architecture(
                     )
                 )
                 categories_found.add(basename)
+            elif directory.source_file_count > 0 and len(parts) == 1:
+                components.append(
+                    Component(
+                        path=directory.path,
+                        category="source",
+                        confidence="MEDIUM",
+                        evidence=f"Top-level package directory with {directory.source_file_count} source file(s)",
+                    )
+                )
 
     # --- 5. Architecture pattern detection ---
     patterns: list[ArchitecturePattern] = []
@@ -467,4 +499,5 @@ def detect_architecture(
         components=sorted(components, key=lambda item: item.path),
         relations=mapped_relations,
         patterns=patterns,
+        supporting_directories=sorted(set(supporting_directories)),
     )

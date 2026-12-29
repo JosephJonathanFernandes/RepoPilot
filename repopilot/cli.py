@@ -373,6 +373,8 @@ def _format_human(
             lines.append(f"  {component.path}")
     else:
         lines.append("  No specialized components detected.")
+    if architecture.supporting_directories:
+        lines.append(f"  Supporting directories: {', '.join(architecture.supporting_directories)}")
     lines.append("")
 
     # --- Dependencies ---
@@ -381,8 +383,13 @@ def _format_human(
         unique_deps = sorted({dep.name for dep in facts.dependencies})
         for dep in unique_deps:
             lines.append(f"  {dep}")
+    elif facts.dev_dependencies:
+        lines.append("  No external runtime dependencies detected.")
     else:
         lines.append("  No external dependencies detected.")
+    if facts.dev_dependencies:
+        unique_dev_deps = sorted({dep.name for dep in facts.dev_dependencies})
+        lines.append(f"  Dev/optional: {', '.join(unique_dev_deps)}")
     lines.append("")
 
     # --- Evidence ---
