@@ -1,0 +1,722 @@
+[
+  {
+    "repository": "encode/uvicorn",
+    "ground_truth": {
+      "repository": "encode/uvicorn",
+      "language": "Python",
+      "entry_point": {
+        "answer": "uvicorn/__init__.py",
+        "evidence": "uvicorn/__init__.py"
+      },
+      "run_command": "uvicorn",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "uvicorn/main.py",
+        "run_command": "uvicorn",
+        "framework": "Click",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 0.34978723526000977
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "aio-libs/aiohttp",
+    "ground_truth": {
+      "repository": "aio-libs/aiohttp",
+      "language": "Python",
+      "entry_point": {
+        "answer": "aiohttp/__init__.py",
+        "evidence": "aiohttp/__init__.py"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "aiohttp/__init__.py",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "aiohttp/__init__.py"
+      },
+      "latency": 1.596501111984253
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "pallets/werkzeug",
+    "ground_truth": {
+      "repository": "pallets/werkzeug",
+      "language": "Python",
+      "entry_point": {
+        "answer": "src/werkzeug/__init__.py",
+        "evidence": "src/werkzeug/__init__.py"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/werkzeug/__init__.py",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "src/werkzeug/__init__.py"
+      },
+      "latency": 0.6391141414642334
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "yt-dlp/yt-dlp",
+    "ground_truth": {
+      "repository": "yt-dlp/yt-dlp",
+      "language": "Python",
+      "entry_point": {
+        "answer": "yt_dlp/__main__.py",
+        "evidence": "pyproject.toml"
+      },
+      "run_command": "yt-dlp",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "yt_dlp/__init__.py",
+        "run_command": "yt-dlp",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "pyproject.toml"
+      },
+      "latency": 6.430536508560181
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "Textualize/textual",
+    "ground_truth": {
+      "repository": "Textualize/textual",
+      "language": "Python",
+      "entry_point": {
+        "answer": "unknown",
+        "evidence": "pyproject.toml"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/textual/__main__.py",
+        "run_command": "python -m textual",
+        "framework": null,
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "src/textual/__main__.py"
+      },
+      "latency": 4.6399219036102295
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "lodash/lodash",
+    "ground_truth": {
+      "repository": "lodash/lodash",
+      "language": "JavaScript",
+      "entry_point": {
+        "answer": "lodash.js",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "lodash.js",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 0.0686945915222168
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "koajs/koa",
+    "ground_truth": {
+      "repository": "koajs/koa",
+      "language": "JavaScript",
+      "entry_point": {
+        "answer": "lib/application.js",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "dist/koa.mjs",
+        "run_command": null,
+        "framework": null,
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 0.09707927703857422
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "pmndrs/zustand",
+    "ground_truth": {
+      "repository": "pmndrs/zustand",
+      "language": "TypeScript",
+      "entry_point": {
+        "answer": "unknown",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "index.js",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 0.05710339546203613
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "honojs/hono",
+    "ground_truth": {
+      "repository": "honojs/hono",
+      "language": "TypeScript",
+      "entry_point": {
+        "answer": "src/index.ts",
+        "evidence": "package.json"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "dist/index.js",
+        "run_command": "npm create hono@latest",
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "package.json"
+      },
+      "latency": 0.9499258995056152
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "excalidraw/excalidraw",
+    "ground_truth": {
+      "repository": "excalidraw/excalidraw",
+      "language": "TypeScript",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": "unknown",
+      "framework": "React",
+      "architecture": "Monorepo"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "Dockerfile",
+        "run_command": "yarn add react react-dom @excalidraw/excalidraw",
+        "framework": null,
+        "architecture": "MONOREPO",
+        "primary_evidence_file": "Dockerfile"
+      },
+      "latency": 2.0861244201660156
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "gofiber/fiber",
+    "ground_truth": {
+      "repository": "gofiber/fiber",
+      "language": "Go",
+      "entry_point": {
+        "answer": "app.go",
+        "evidence": "app.go"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "BACKEND_API",
+        "primary_evidence_file": null
+      },
+      "latency": 0.917816162109375
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "jesseduffield/lazygit",
+    "ground_truth": {
+      "repository": "jesseduffield/lazygit",
+      "language": "Go",
+      "entry_point": {
+        "answer": "main.go",
+        "evidence": "main.go"
+      },
+      "run_command": "go run .",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "main.go",
+        "run_command": "lazygit",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "main.go"
+      },
+      "latency": 2.80659818649292
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "caddyserver/caddy",
+    "ground_truth": {
+      "repository": "caddyserver/caddy",
+      "language": "Go",
+      "entry_point": {
+        "answer": "cmd/caddy/main.go",
+        "evidence": "cmd/caddy/main.go"
+      },
+      "run_command": "go run ./cmd/caddy",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "cmd/caddy/main.go",
+        "run_command": "go run ./cmd/caddy",
+        "framework": "Cobra",
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "cmd/caddy/main.go"
+      },
+      "latency": 0.7111246585845947
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "stretchr/testify",
+    "ground_truth": {
+      "repository": "stretchr/testify",
+      "language": "Go",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "_codegen/main.go",
+        "run_command": "go run ./_codegen",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "_codegen/main.go"
+      },
+      "latency": 0.10956025123596191
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "sharkdp/bat",
+    "ground_truth": {
+      "repository": "sharkdp/bat",
+      "language": "Rust",
+      "entry_point": {
+        "answer": "src/bin/bat/main.rs",
+        "evidence": "Cargo.toml"
+      },
+      "run_command": "cargo run",
+      "framework": null,
+      "architecture": "CLI / Script"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/bin/bat/main.rs",
+        "run_command": "cargo run --bin bat",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "src/bin/bat/main.rs"
+      },
+      "latency": 0.5216832160949707
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "dtolnay/anyhow",
+    "ground_truth": {
+      "repository": "dtolnay/anyhow",
+      "language": "Rust",
+      "entry_point": {
+        "answer": "src/lib.rs",
+        "evidence": "src/lib.rs"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/lib.rs",
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": "Cargo.toml"
+      },
+      "latency": 0.04467177391052246
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "clap-rs/clap",
+    "ground_truth": {
+      "repository": "clap-rs/clap",
+      "language": "Rust",
+      "entry_point": {
+        "answer": "unknown",
+        "evidence": "Cargo.toml"
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Monorepo"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": "src/bin/stdio-fixture.rs",
+        "run_command": "cargo run --bin stdio-fixture",
+        "framework": null,
+        "architecture": "CLI_SCRIPT",
+        "primary_evidence_file": "src/bin/stdio-fixture.rs"
+      },
+      "latency": 0.4957876205444336
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "FasterXML/jackson-core",
+    "ground_truth": {
+      "repository": "FasterXML/jackson-core",
+      "language": "Java",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": null
+      },
+      "latency": 0.9042837619781494
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "square/retrofit",
+    "ground_truth": {
+      "repository": "square/retrofit",
+      "language": "Java",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Monorepo"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "AMBIGUOUS",
+        "primary_evidence_file": null
+      },
+      "latency": 0.7381284236907959
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  },
+  {
+    "repository": "perwendel/spark",
+    "ground_truth": {
+      "repository": "perwendel/spark",
+      "language": "Java",
+      "entry_point": {
+        "answer": null,
+        "evidence": null
+      },
+      "run_command": null,
+      "framework": null,
+      "architecture": "Library"
+    },
+    "repopilot_d": {
+      "results": {
+        "entry_point": null,
+        "run_command": null,
+        "framework": null,
+        "architecture": "LIBRARY",
+        "primary_evidence_file": null
+      },
+      "latency": 0.25876712799072266
+    },
+    "repopilot_d_llm": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    },
+    "gemini_direct": {
+      "results": {
+        "error": "LLM disabled (--no-llm)"
+      },
+      "latency": 0.0
+    }
+  }
+]
