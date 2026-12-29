@@ -2,6 +2,40 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+UNKNOWN_SENTINEL = "unknown"
+
+
+def is_unknown(expected: Any) -> bool:
+    """Return True when ground truth is marked unknown (excluded from denominator)."""
+    if isinstance(expected, str):
+        return expected.strip().lower() == UNKNOWN_SENTINEL
+    if isinstance(expected, dict):
+        answer = expected.get("answer")
+        return isinstance(answer, str) and answer.strip().lower() == UNKNOWN_SENTINEL
+    return False
+
+
+def classify_outcome(actual: Any, expected: Any, is_correct: bool) -> str:
+    """Classify a prediction against ground truth, separating abstentions from errors.
+
+    - ``UNKNOWN``: ground truth is ``"unknown"``; excluded from accuracy denominators.
+    - ``CORRECT``: prediction matches known ground truth.
+    - ``ABSTAINED``: RepoPilot returned ``None`` when ground truth is known non-null.
+    - ``UNVERIFIABLE``: RepoPilot made a claim when ground truth is ``None``.
+    - ``CONTRADICTED``: RepoPilot made a claim that disagrees with known ground truth.
+    """
+    if is_unknown(expected):
+        return "UNKNOWN"
+    if is_correct:
+        return "CORRECT"
+    if actual is None:
+        return "ABSTAINED"
+    if expected is None:
+        return "UNVERIFIABLE"
+    return "CONTRADICTED"
+
 
 def normalize_command(command: str | None) -> str | None:
     if not command:

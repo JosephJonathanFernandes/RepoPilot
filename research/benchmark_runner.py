@@ -6,6 +6,7 @@ import argparse
 import dataclasses
 import json
 import os
+import subprocess
 import time
 from pathlib import Path
 from typing import Any
@@ -206,10 +207,44 @@ def _resolve_local_path(local_path: str) -> Path:
     return PROJECT_ROOT / candidate
 
 
+def _ensure_pinned_sha(repo_path: Path, sha: str | None) -> None:
+    """Check out the exact pinned commit SHA when available."""
+    if not sha or not (repo_path / ".git").exists():
+        return
+    head = subprocess.run(
+        ["git", "-C", str(repo_path), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if head.returncode == 0 and head.stdout.strip() == sha:
+        return
+    checkout = subprocess.run(
+        ["git", "-C", str(repo_path), "checkout", "--quiet", sha],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if checkout.returncode != 0:
+        raise RuntimeError(
+            f"Failed to check out pinned SHA {sha} in {repo_path}: {checkout.stderr.strip()}"
+        )
+
+
 def main() -> None:
     load_dotenv()
 
     parser = argparse.ArgumentParser(description="Run the RepoPilot research benchmark.")
+    parser.add_argument(
+        "--corpus",
+        default="research/corpus.json",
+        help="Path to corpus JSON (relative to project root unless absolute).",
+    )
+    parser.add_argument(
+        "--ground-truth",
+        default="research/ground_truth.json",
+        help="Path to ground-truth JSON (relative to project root unless absolute).",
+    )
     parser.add_argument(
         "--output",
         default="research/results/raw/results_v0.2.0.json",
@@ -223,10 +258,10 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=0, help="Limit number of repos.")
     args = parser.parse_args()
 
-    corpus = json.loads((PROJECT_ROOT / "research" / "corpus.json").read_text(encoding="utf-8"))
-    ground_truth_list = json.loads(
-        (PROJECT_ROOT / "research" / "ground_truth.json").read_text(encoding="utf-8")
-    )
+    corpus_path = _resolve_local_path(args.corpus)
+    gt_path = _resolve_local_path(args.ground_truth)
+    corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
+    ground_truth_list = json.loads(gt_path.read_text(encoding="utf-8"))
     ground_truth = {item["repository"]: item for item in ground_truth_list}
 
     api_key = os.environ.get("GEMINI_API_KEY", "")
@@ -240,6 +275,7 @@ def main() -> None:
     for index, repo in enumerate(corpus_items):
         repo_name = repo["owner_name"]
         repo_path = _resolve_local_path(repo["local_path"])
+        _ensure_pinned_sha(repo_path, repo.get("sha"))
         print(f"[{index + 1}/{len(corpus_items)}] Analyzing {repo_name}...")
 
         gt = ground_truth.get(repo_name)
