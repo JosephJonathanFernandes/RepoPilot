@@ -83,11 +83,13 @@ def _is_test_or_example(path_str: str) -> bool:
         "cmake",
         "docs_src",
         "doctests",
+        "metrics",
     }
     top_level_tooling = parts[0] in {"tools", "scripts", "ci"} and len(parts) > 1
     if (
         any(part in strict_skip for part in parts)
         or any(part in any_depth_skip for part in parts[:-1])
+        or any(part.endswith("-samples") for part in parts[:-1])
         or top_level_tooling
     ):
         return True
@@ -117,7 +119,7 @@ def _is_test_or_example(path_str: str) -> bool:
     if (
         stem in {"test", "tests", "example", "examples", "demo", "sample"}
         or stem.startswith(("test_", "test-", "example_", "example-"))
-        or stem.endswith(("_test", "-test", "_spec", "-spec"))
+        or stem.endswith(("_test", "-test", "_spec", "-spec", "benchmark"))
         or ".test." in file_name
         or ".spec." in file_name
     ):
@@ -305,7 +307,10 @@ def _inspect_python_file(path_str: str, filepath: Path) -> list[EntryPoint]:
 
     name = filepath.name
 
-    if name in ("main.py", "app.py", "run.py", "cli.py", "__main__.py"):
+    if name == "__main__.py" or (
+        name in ("main.py", "app.py", "run.py", "cli.py")
+        and ("/" not in path_str or not (filepath.parent / "__init__.py").exists())
+    ):
         eps.append(
             EntryPoint(
                 path=path_str,
