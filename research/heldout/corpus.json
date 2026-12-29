@@ -78,5 +78,40 @@
     "owner_name": "apache/commons-lang",
     "local_path": "research/heldout_corpus/commons-lang",
     "sha": "a65f71e7c533d831d9c9e45976695e4c3570df3f"
+  },
+  {
+    "owner_name": "django/djangoproject.com",
+    "local_path": "research/heldout_corpus/djangoproject.com",
+    "sha": "c3b014683d670f4834d68d854455e7d9bd92b52b"
+  },
+  {
+    "owner_name": "fastapi/full-stack-fastapi-template",
+    "local_path": "research/heldout_corpus/full-stack-fastapi-template",
+    "sha": "7578e890e346fad139e34ce8900fd6b72ef7ccb1"
+  },
+  {
+    "owner_name": "vercel/commerce",
+    "local_path": "research/heldout_corpus/commerce",
+    "sha": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21"
+  },
+  {
+    "owner_name": "codecentric/spring-boot-admin",
+    "local_path": "research/heldout_corpus/spring-boot-admin",
+    "sha": "1658e8003db831ca7b127af939dcb3ca853462f4"
+  },
+  {
+    "owner_name": "pocketbase/pocketbase",
+    "local_path": "research/heldout_corpus/pocketbase",
+    "sha": "7f2773ec234b62d0b80ca47c508397cb3d0da3ea"
+  },
+  {
+    "owner_name": "louislam/uptime-kuma",
+    "local_path": "research/heldout_corpus/uptime-kuma",
+    "sha": "45eaf9d33836029ea6376b68468a2e744824db23"
+  },
+  {
+    "owner_name": "trpc/trpc",
+    "local_path": "research/heldout_corpus/trpc",
+    "sha": "31f6bb68c80cbb301e30aca005009c4acb59b5e6"
   }
 ]

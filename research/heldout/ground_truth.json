@@ -276,5 +276,161 @@
     "framework": null,
     "architecture": "Library",
     "runtime_dependencies": []
+  },
+  {
+    "repository": "django/djangoproject.com",
+    "language": "Python",
+    "entry_point": {
+      "answer": "manage.py",
+      "evidence": "manage.py"
+    },
+    "install_command": "unknown",
+    "test_command": "make test",
+    "run_command": "make run",
+    "framework": "Django",
+    "architecture": "Backend / API",
+    "runtime_dependencies": [
+      "babel",
+      "django",
+      "django-admin-dracula",
+      "django-contact-form",
+      "django-countries",
+      "django-hosts",
+      "django-money",
+      "django-push",
+      "django-read-only",
+      "django-recaptcha",
+      "django-registration-redux",
+      "docutils",
+      "feedparser",
+      "jinja2",
+      "libsass",
+      "markdown",
+      "pillow",
+      "pydata-sphinx-theme",
+      "pygments",
+      "pykismet3",
+      "pymdown-extensions",
+      "python-dateutil",
+      "requests",
+      "sorl-thumbnail",
+      "sphinx",
+      "stripe",
+      "time-machine"
+    ]
+  },
+  {
+    "repository": "fastapi/full-stack-fastapi-template",
+    "language": "Python/TypeScript",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "unknown",
+    "test_command": "unknown",
+    "run_command": "unknown",
+    "framework": "FastAPI",
+    "architecture": "Monorepo",
+    "runtime_dependencies": []
+  },
+  {
+    "repository": "vercel/commerce",
+    "language": "TypeScript",
+    "entry_point": {
+      "answer": "unknown",
+      "evidence": "next.config.ts"
+    },
+    "install_command": "pnpm install",
+    "test_command": "pnpm test",
+    "run_command": "pnpm dev",
+    "framework": "Next.js",
+    "architecture": "Frontend",
+    "runtime_dependencies": [
+      "@headlessui/react",
+      "@heroicons/react",
+      "clsx",
+      "geist",
+      "next",
+      "react",
+      "react-dom",
+      "sonner"
+    ]
+  },
+  {
+    "repository": "codecentric/spring-boot-admin",
+    "language": "Java",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "unknown",
+    "test_command": "./mvnw test",
+    "run_command": "unknown",
+    "framework": "Spring Boot",
+    "architecture": "Monorepo",
+    "runtime_dependencies": "unknown"
+  },
+  {
+    "repository": "pocketbase/pocketbase",
+    "language": "Go",
+    "entry_point": {
+      "answer": "pocketbase.go",
+      "evidence": "pocketbase.go"
+    },
+    "install_command": "unknown",
+    "test_command": "go test ./...",
+    "run_command": "unknown",
+    "framework": "Cobra",
+    "architecture": "Backend / API",
+    "runtime_dependencies": [
+      "github.com/disintegration/imaging",
+      "github.com/domodwyer/mailyak/v3",
+      "github.com/dop251/goja",
+      "github.com/dop251/goja_nodejs",
+      "github.com/fatih/color",
+      "github.com/fsnotify/fsnotify",
+      "github.com/gabriel-vasile/mimetype",
+      "github.com/ganigeorgiev/fexpr",
+      "github.com/golang-jwt/jwt/v5",
+      "github.com/pocketbase/dbx",
+      "github.com/pocketbase/ozzo-validation/v4",
+      "github.com/pocketbase/tygoja",
+      "github.com/spf13/cast",
+      "github.com/spf13/cobra",
+      "golang.org/x/crypto",
+      "golang.org/x/image",
+      "golang.org/x/net",
+      "golang.org/x/oauth2",
+      "golang.org/x/sync",
+      "modernc.org/sqlite"
+    ]
+  },
+  {
+    "repository": "louislam/uptime-kuma",
+    "language": "JavaScript",
+    "entry_point": {
+      "answer": "unknown",
+      "evidence": "server"
+    },
+    "install_command": "npm install",
+    "test_command": "npm test",
+    "run_command": "npm start",
+    "framework": "unknown",
+    "architecture": "Backend / API",
+    "runtime_dependencies": "unknown"
+  },
+  {
+    "repository": "trpc/trpc",
+    "language": "TypeScript",
+    "entry_point": {
+      "answer": null,
+      "evidence": null
+    },
+    "install_command": "pnpm install",
+    "test_command": "pnpm test",
+    "run_command": null,
+    "framework": null,
+    "architecture": "Monorepo",
+    "runtime_dependencies": []
   }
 ]
