@@ -1,5 +1,12 @@
 # RepoPilot
 
+[![CI](https://github.com/JosephJonathanFernandes/RepoPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/JosephJonathanFernandes/RepoPilot/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/repopilot-engine.svg)](https://pypi.org/project/repopilot-engine/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff/tree/main/crates/ruff)
+[![Type checked: mypy](https://img.shields.io/badge/type%20checked-mypy-blue.svg)](https://mypy-lang.org/)
+
 **A deterministic repository intelligence engine with evidence-backed LLM explanations.**
 
 RepoPilot analyzes unfamiliar codebases and tells you what the project is, how it is structured, where it starts, and how to run it. It builds a factual, inspectable chain of evidence directly from the repository's structure before ever consulting an optional LLM.
@@ -108,6 +115,19 @@ RepoPilot takes a deterministic-first approach:
 1. **Deterministic first**: A static-analysis engine builds an inventory of the repository without executing repository code.
 2. **Evidence-backed**: Findings cite observable files, manifests, or code tokens from the scan.
 3. **Optional LLM**: An optional `--explain` layer (not evaluated in the deterministic benchmarks above) can summarize the deterministic inventory using Gemini. **The deterministic inventory is the primary output, not LLM commentary.**
+
+```mermaid
+flowchart LR
+    A[Target Repository] --> B[scanner.py]
+    B --> C[facts.py & workspaces.py]
+    C --> D[entrypoints.py & run_instructions.py]
+    C --> E[architecture.py & metadata.py]
+    D --> F[evidence.py]
+    E --> F
+    F --> G[report.py / JSON / CLI]
+    F -. "--explain (optional)" .-> H[llm.py / Gemini]
+    H -.-> G
+```
 
 ## Installation
 
